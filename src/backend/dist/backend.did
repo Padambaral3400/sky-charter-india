@@ -1,0 +1,235 @@
+type UserId = principal;
+type UpdateOperatorProfileArgs = 
+ record {
+   companyName: opt text;
+   contactPerson: opt text;
+   email: opt text;
+   fleetDescription: opt text;
+   licenseRef: opt text;
+   phone: opt text;
+ };
+type UpdateEmptyLegDealArgs = 
+ record {
+   aircraftCategory: opt text;
+   availabilityStatus: opt AvailabilityStatus;
+   departureWindow: opt text;
+   route: opt text;
+ };
+type UpdateBlogPostArgs = 
+ record {
+   category: opt text;
+   content: opt text;
+   excerpt: opt text;
+   isPublished: opt bool;
+   publishDate: opt text;
+   seoMeta: opt SeoMeta;
+   title: opt text;
+ };
+type Timestamp = int;
+type SeoMeta = 
+ record {
+   keywords: opt text;
+   metaDescription: opt text;
+   metaTitle: opt text;
+ };
+type Role = 
+ variant {
+   admin;
+   customer;
+   operator;
+ };
+type RegisterOperatorArgs = 
+ record {
+   companyName: text;
+   contactPerson: text;
+   email: text;
+   fleetDescription: text;
+   licenseRef: text;
+   phone: text;
+ };
+type QuoteId = nat;
+type Quote = 
+ record {
+   aircraftType: text;
+   createdAt: Timestamp;
+   id: QuoteId;
+   inquiryId: InquiryId;
+   notes: opt text;
+   operatorId: OperatorId;
+   validUntil: text;
+ };
+type OperatorStatus = 
+ variant {
+   approved;
+   pending;
+   suspended;
+ };
+type OperatorId = nat;
+type Operator = 
+ record {
+   companyName: text;
+   contactPerson: text;
+   createdAt: Timestamp;
+   email: text;
+   fleetDescription: text;
+   id: OperatorId;
+   licenseRef: text;
+   phone: text;
+   principalId: UserId;
+   status: OperatorStatus;
+   updatedAt: Timestamp;
+ };
+type NewsletterSubscriber = 
+ record {
+   email: text;
+   subscribedAt: Timestamp;
+ };
+type InquiryStatus = 
+ variant {
+   cancelled;
+   completed;
+   confirmed;
+   pending;
+   quoted;
+ };
+type InquiryId = nat;
+type Inquiry = 
+ record {
+   aircraftType: text;
+   budgetPreference: opt text;
+   createdAt: Timestamp;
+   customerId: UserId;
+   departureDate: text;
+   email: text;
+   from: text;
+   id: InquiryId;
+   name: text;
+   passengers: nat;
+   phone: text;
+   returnDate: opt text;
+   status: InquiryStatus;
+   to: text;
+   updatedAt: Timestamp;
+   whatsapp: opt text;
+ };
+type EmptyLegDealId = nat;
+type EmptyLegDeal = 
+ record {
+   aircraftCategory: text;
+   availabilityStatus: AvailabilityStatus;
+   createdAt: Timestamp;
+   departureWindow: text;
+   id: EmptyLegDealId;
+   route: text;
+   updatedAt: Timestamp;
+ };
+type CreateQuoteArgs = 
+ record {
+   aircraftType: text;
+   inquiryId: InquiryId;
+   notes: opt text;
+   operatorId: OperatorId;
+   validUntil: text;
+ };
+type CreateInquiryArgs = 
+ record {
+   aircraftType: text;
+   budgetPreference: opt text;
+   departureDate: text;
+   email: text;
+   from: text;
+   name: text;
+   passengers: nat;
+   phone: text;
+   returnDate: opt text;
+   to: text;
+   whatsapp: opt text;
+ };
+type CreateEmptyLegDealArgs = 
+ record {
+   aircraftCategory: text;
+   availabilityStatus: AvailabilityStatus;
+   departureWindow: text;
+   route: text;
+ };
+type CreateBlogPostArgs = 
+ record {
+   category: text;
+   content: text;
+   excerpt: text;
+   isPublished: bool;
+   publishDate: text;
+   seoMeta: SeoMeta;
+   title: text;
+ };
+type ContactFormId = nat;
+type ContactFormArgs = 
+ record {
+   email: text;
+   message: text;
+   name: text;
+   phone: text;
+ };
+type ContactForm = 
+ record {
+   createdAt: Timestamp;
+   email: text;
+   id: ContactFormId;
+   message: text;
+   name: text;
+   phone: text;
+ };
+type BlogPostId = nat;
+type BlogPost = 
+ record {
+   authorId: UserId;
+   category: text;
+   content: text;
+   createdAt: Timestamp;
+   excerpt: text;
+   id: BlogPostId;
+   isPublished: bool;
+   publishDate: text;
+   seoMeta: SeoMeta;
+   title: text;
+   updatedAt: Timestamp;
+ };
+type AvailabilityStatus = 
+ variant {
+   available;
+   "reserved";
+   sold;
+ };
+service : {
+  bootstrapAdmin: () -> ();
+  createBlogPost: (args: CreateBlogPostArgs) -> (BlogPostId);
+  createEmptyLegDeal: (args: CreateEmptyLegDealArgs) -> (EmptyLegDealId);
+  createQuote: (args: CreateQuoteArgs) -> (QuoteId);
+  deleteBlogPost: (id: BlogPostId) -> (bool);
+  deleteEmptyLegDeal: (id: EmptyLegDealId) -> (bool);
+  getBlogPost: (id: BlogPostId) -> (opt BlogPost) query;
+  getBlogPosts: () -> (vec BlogPost) query;
+  getContactForms: () -> (vec ContactForm) query;
+  getEmptyLegDeals: () -> (vec EmptyLegDeal) query;
+  getInquiries: () -> (vec Inquiry) query;
+  getMyInquiries: () -> (vec Inquiry) query;
+  getMyOperatorProfile: () -> (opt Operator) query;
+  getMyQuotes: (inquiryId: InquiryId) -> (vec Quote) query;
+  getMyRole: () -> (Role) query;
+  getNewsletterSubscribers: () -> (vec NewsletterSubscriber) query;
+  getOperators: () -> (vec Operator) query;
+  getQuotesForInquiry: (inquiryId: InquiryId) -> (vec Quote) query;
+  isAdminBootstrapped: () -> (bool) query;
+  registerOperator: (args: RegisterOperatorArgs) -> (OperatorId);
+  resetAndClaimAdmin: () -> ();
+  setUserRole: (target: UserId, role: Role) -> ();
+  submitContactForm: (args: ContactFormArgs) -> (ContactFormId);
+  submitInquiry: (args: CreateInquiryArgs) -> (InquiryId);
+  subscribeNewsletter: (email: text) -> ();
+  updateBlogPost: (id: BlogPostId, args: UpdateBlogPostArgs) -> (bool);
+  updateEmptyLegDeal: (id: EmptyLegDealId, args: UpdateEmptyLegDealArgs) ->
+   (bool);
+  updateInquiryStatus: (id: InquiryId, status: InquiryStatus) -> (bool);
+  updateOperatorProfile: (args: UpdateOperatorProfileArgs) -> (bool);
+  updateOperatorStatus: (id: OperatorId, status: OperatorStatus) -> (bool);
+}

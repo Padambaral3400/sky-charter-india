@@ -1,0 +1,155 @@
+// Version: 1.0.0
+type AvailabilityStatus__585260621 = {#available; #reserved; #sold};
+type BlogPostId__279909451 = Nat;
+type BlogPost__72627970 =
+  {
+    authorId : UserId__158757552;
+    category : Text;
+    content : Text;
+    createdAt : Timestamp__301639476;
+    excerpt : Text;
+    id : BlogPostId__279909451;
+    isPublished : Bool;
+    publishDate : Text;
+    seoMeta : SeoMeta__848349062;
+    title : Text;
+    updatedAt : Timestamp__301639476
+  };
+type ContactFormId__398896588 = Nat;
+type ContactForm__162214328 =
+  {
+    createdAt : Timestamp__301639476;
+    email : Text;
+    id : ContactFormId__398896588;
+    message : Text;
+    name : Text;
+    phone : Text
+  };
+type Data__80296667<K, V> =
+  {var count : Nat__1040412405; kvs : [var ?(K, V)]};
+type EmptyLegDealId__588617054 = Nat;
+type EmptyLegDeal__338240530 =
+  {
+    aircraftCategory : Text;
+    availabilityStatus : AvailabilityStatus__585260621;
+    createdAt : Timestamp__301639476;
+    departureWindow : Text;
+    id : EmptyLegDealId__588617054;
+    route : Text;
+    updatedAt : Timestamp__301639476
+  };
+type InquiryId__340326671 = Nat;
+type InquiryStatus__14405731 =
+  {#cancelled; #completed; #confirmed; #pending; #quoted};
+type Inquiry__954613087 =
+  {
+    aircraftType : Text;
+    budgetPreference : ?Text;
+    createdAt : Timestamp__301639476;
+    customerId : UserId__158757552;
+    departureDate : Text;
+    email : Text;
+    from : Text;
+    id : InquiryId__340326671;
+    name : Text;
+    passengers : Nat;
+    phone : Text;
+    returnDate : ?Text;
+    status : InquiryStatus__14405731;
+    to : Text;
+    updatedAt : Timestamp__301639476;
+    whatsapp : ?Text
+  };
+type Internal__41346355<K, V> =
+  {children : [var ?Node__1000929467<K, V>]; data : Data__80296667<K, V>};
+type Leaf__712614010<K, V> = {data : Data__80296667<K, V>};
+type Nat__1040412405 = Nat__920180692;
+type Nat__920180692 = Nat;
+type NewsletterSubscriber__262423551 =
+  {email : Text; subscribedAt : Timestamp__301639476};
+type Node__1000929467<K, V> =
+  {#internal : Internal__41346355<K, V>; #leaf : Leaf__712614010<K, V>};
+type OperatorId__199237267 = Nat;
+type OperatorStatus__831069680 = {#approved; #pending; #suspended};
+type Operator__352082479 =
+  {
+    companyName : Text;
+    contactPerson : Text;
+    createdAt : Timestamp__301639476;
+    email : Text;
+    fleetDescription : Text;
+    id : OperatorId__199237267;
+    licenseRef : Text;
+    phone : Text;
+    principalId : UserId__158757552;
+    status : OperatorStatus__831069680;
+    updatedAt : Timestamp__301639476
+  };
+type QuoteId__928430161 = Nat;
+type Quote__98862226 =
+  {
+    aircraftType : Text;
+    createdAt : Timestamp__301639476;
+    id : QuoteId__928430161;
+    inquiryId : InquiryId__340326671;
+    notes : ?Text;
+    operatorId : OperatorId__199237267;
+    validUntil : Text
+  };
+type Role__300349085 = {#admin; #customer; #operator};
+type SeoMeta__848349062 =
+  {keywords : ?Text; metaDescription : ?Text; metaTitle : ?Text};
+type Timestamp__301639476 = Int;
+type UserId__158757552 = Principal;
+actor {
+  stable adminBootstrapState : {var bootstrapped : Bool};
+  stable blogState : {var nextBlogPostId : Nat};
+  stable contactState : {var nextContactId : Nat};
+  stable contacts :
+    {
+      var root :
+        Node__1000929467<ContactFormId__398896588, ContactForm__162214328>;
+      var size : Nat__1040412405
+    };
+  stable dealState : {var nextDealId : Nat};
+  stable deals :
+    {
+      var root :
+        Node__1000929467<EmptyLegDealId__588617054, EmptyLegDeal__338240530>;
+      var size : Nat__1040412405
+    };
+  stable inquiries :
+    {
+      var root : Node__1000929467<InquiryId__340326671, Inquiry__954613087>;
+      var size : Nat__1040412405
+    };
+  stable inquiryState : {var nextInquiryId : Nat};
+  stable operatorState : {var nextOperatorId : Nat};
+  stable operators :
+    {
+      var root : Node__1000929467<OperatorId__199237267, Operator__352082479>;
+      var size : Nat__1040412405
+    };
+  stable posts :
+    {
+      var root : Node__1000929467<BlogPostId__279909451, BlogPost__72627970>;
+      var size : Nat__1040412405
+    };
+  stable quoteState : {var nextQuoteId : Nat};
+  stable quotes :
+    {
+      var root : Node__1000929467<QuoteId__928430161, Quote__98862226>;
+      var size : Nat__1040412405
+    };
+  stable roles :
+    {
+      var root : Node__1000929467<UserId__158757552, Role__300349085>;
+      var size : Nat__1040412405
+    };
+  stable subscribers :
+    {
+      var blockIndex : Nat__1040412405;
+      var blocks : [var [var ?NewsletterSubscriber__262423551]];
+      var elementIndex : Nat__1040412405
+    }
+};
