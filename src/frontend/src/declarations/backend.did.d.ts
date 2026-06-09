@@ -19,12 +19,20 @@ export interface BlogPost {
   'content' : string,
   'isPublished' : boolean,
   'seoMeta' : SeoMeta,
+  'wordCount' : bigint,
   'authorId' : UserId,
   'publishDate' : string,
   'createdAt' : Timestamp,
+  'slug' : string,
+  'tags' : Array<string>,
+  'authorName' : string,
+  'readingTimeMinutes' : bigint,
   'updatedAt' : Timestamp,
+  'imageUrl' : string,
+  'viewCount' : bigint,
   'excerpt' : string,
   'category' : string,
+  'authorBio' : string,
 }
 export type BlogPostId = bigint;
 export interface ContactForm {
@@ -48,8 +56,13 @@ export interface CreateBlogPostArgs {
   'isPublished' : boolean,
   'seoMeta' : SeoMeta,
   'publishDate' : string,
+  'slug' : string,
+  'tags' : Array<string>,
+  'authorName' : string,
+  'imageUrl' : string,
   'excerpt' : string,
   'category' : string,
+  'authorBio' : string,
 }
 export interface CreateEmptyLegDealArgs {
   'aircraftCategory' : string,
@@ -165,8 +178,13 @@ export interface UpdateBlogPostArgs {
   'isPublished' : [] | [boolean],
   'seoMeta' : [] | [SeoMeta],
   'publishDate' : [] | [string],
+  'slug' : [] | [string],
+  'tags' : [] | [Array<string>],
+  'authorName' : [] | [string],
+  'imageUrl' : [] | [string],
   'excerpt' : [] | [string],
   'category' : [] | [string],
+  'authorBio' : [] | [string],
 }
 export interface UpdateEmptyLegDealArgs {
   'aircraftCategory' : [] | [string],
@@ -184,12 +202,25 @@ export interface UpdateOperatorProfileArgs {
 }
 export type UserId = Principal;
 export interface _SERVICE {
+  /**
+   * / bootstrapAdmin — one-shot admin claim.
+   * / The very first caller becomes admin permanently.
+   * / Subsequent calls are no-ops (bootstrap flag is already set).
+   * / Security: once bootstrapped, no one — not even another admin — can
+   * / replace the admin via this path; use setUserRole for role management.
+   */
   'bootstrapAdmin' : ActorMethod<[], undefined>,
   'createBlogPost' : ActorMethod<[CreateBlogPostArgs], BlogPostId>,
   'createEmptyLegDeal' : ActorMethod<[CreateEmptyLegDealArgs], EmptyLegDealId>,
   'createQuote' : ActorMethod<[CreateQuoteArgs], QuoteId>,
   'deleteBlogPost' : ActorMethod<[BlogPostId], boolean>,
   'deleteEmptyLegDeal' : ActorMethod<[EmptyLegDealId], boolean>,
+  /**
+   * / getAdminAuditLog — returns recent admin-claim attempts.
+   * / Visible only to the current admin.
+   */
+  'getAdminAuditLog' : ActorMethod<[], Array<[string, Timestamp]>>,
+  'getBlogCategories' : ActorMethod<[], Array<string>>,
   'getBlogPost' : ActorMethod<[BlogPostId], [] | [BlogPost]>,
   'getBlogPosts' : ActorMethod<[], Array<BlogPost>>,
   'getContactForms' : ActorMethod<[], Array<ContactForm>>,
@@ -202,8 +233,22 @@ export interface _SERVICE {
   'getNewsletterSubscribers' : ActorMethod<[], Array<NewsletterSubscriber>>,
   'getOperators' : ActorMethod<[], Array<Operator>>,
   'getQuotesForInquiry' : ActorMethod<[InquiryId], Array<Quote>>,
+  'getRelatedPosts' : ActorMethod<[BlogPostId, bigint], Array<BlogPost>>,
+  'incrementViewCount' : ActorMethod<[BlogPostId], undefined>,
+  /**
+   * / isAdminBootstrapped — lightweight query used by the frontend
+   * / to decide whether to show the "Claim Admin Access" button.
+   */
   'isAdminBootstrapped' : ActorMethod<[], boolean>,
   'registerOperator' : ActorMethod<[RegisterOperatorArgs], OperatorId>,
+  /**
+   * / resetAndClaimAdmin — allows the current admin to reclaim admin access,
+   * / for example after an accidental lock-out.
+   * / Security hardening:
+   * /   • If no admin exists yet (bootstrapped = false), behaves like bootstrapAdmin.
+   * /   • If an admin already exists, ONLY the existing admin may call this.
+   * /   • Any other caller receives a trap — the attempt is still audit-logged.
+   */
   'resetAndClaimAdmin' : ActorMethod<[], undefined>,
   'setUserRole' : ActorMethod<[UserId, Role], undefined>,
   'submitContactForm' : ActorMethod<[ContactFormArgs], ContactFormId>,

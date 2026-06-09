@@ -1,3 +1,4 @@
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { SeoHead } from "@/components/SeoHead";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -5,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useSubmitContactForm } from "@/hooks/useQueries";
+import { Link } from "@tanstack/react-router";
 import {
   Clock,
   Mail,
@@ -16,8 +18,10 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { getWhatsAppUrl } from "../utils/whatsapp";
 
-const WHATSAPP_URL = "https://wa.me/918000978809";
+const WHATSAPP_URL = getWhatsAppUrl("I want to contact Sky Charter India");
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -55,11 +59,17 @@ export default function ContactPage() {
         title="Contact Sky Charter India | Aviation Enquiry | 8000978809"
         description="Contact Sky Charter India for private jet charter, helicopter booking, wedding aviation or air ambulance. Call 8000978809 or WhatsApp us now."
         keywords="contact Sky Charter India, aviation inquiry India, private jet booking contact"
+        canonicalUrl="https://skycharterindia.com/contact"
+      />
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "Contact" }]}
       />
       {/* Hero */}
       <section className="relative py-32 overflow-hidden">
         <div
           className="absolute inset-0 opacity-20"
+          role="img"
+          aria-label="Sky Charter India Contact — aviation concierge office in Jodhpur Rajasthan, reach us for private jet and helicopter booking inquiries"
           style={{
             background:
               "radial-gradient(ellipse 80% 50% at 50% 0%, #D4AF37 0%, transparent 70%)",
@@ -486,6 +496,41 @@ export default function ContactPage() {
                 </div>
               </div>
             </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <TestimonialsSection backgroundColor="#070707" />
+
+      {/* Related Services */}
+      <section
+        className="py-16 bg-[#111111]"
+        data-ocid="contact.related_services"
+      >
+        <div className="container mx-auto px-6">
+          <h2
+            className="text-2xl font-bold mb-8 text-center"
+            style={{ fontFamily: '"Playfair Display", serif' }}
+          >
+            Explore <span className="gold-gradient-text">More</span>
+          </h2>
+          <div className="flex flex-wrap justify-center gap-4 max-w-3xl mx-auto">
+            {[
+              { label: "Our Services", href: "/services" },
+              { label: "About Us", href: "/about" },
+              { label: "Popular Routes", href: "/popular-routes" },
+              { label: "Back to Home", href: "/" },
+            ].map((link) => (
+              <Link
+                key={link.href}
+                to={link.href}
+                className="px-6 py-2.5 rounded-full border border-[#D4AF37]/30 text-[#D4AF37] text-sm uppercase tracking-widest hover:bg-[#D4AF37]/10 transition-smooth"
+                data-ocid={`contact.related_link.${link.label.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`}
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
         </div>
       </section>

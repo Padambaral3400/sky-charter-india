@@ -15,6 +15,7 @@ import {
   Briefcase,
   FileText,
   LogIn,
+  LogOut,
   MessageCircle,
   Plane,
   Settings,
@@ -399,7 +400,7 @@ function FleetSection() {
 }
 
 export default function OperatorDashboardPage() {
-  const { identity, login, loginStatus } = useInternetIdentity();
+  const { identity, login, clear, loginStatus } = useInternetIdentity();
   const [activeTab, setActiveTab] = useState<Tab>("inquiries");
   const [quotingInquiry, setQuotingInquiry] = useState<Inquiry | null>(null);
 
@@ -494,6 +495,15 @@ export default function OperatorDashboardPage() {
           <p className="text-white/40 text-[10px] font-ui mt-1 uppercase tracking-wider">
             Operator Portal
           </p>
+          <button
+            type="button"
+            onClick={clear}
+            data-ocid="operator.logout_button"
+            className="mt-4 w-full flex items-center justify-center gap-2 py-2 rounded-lg text-[10px] font-ui font-semibold uppercase tracking-wider border border-[#D4AF37]/30 text-[#D4AF37] hover:bg-[#D4AF37]/10 transition-smooth"
+          >
+            <LogOut className="w-3 h-3" />
+            Sign Out
+          </button>
         </div>
         <nav className="flex-1 p-4 space-y-1">
           {tabs.map((tab) => (

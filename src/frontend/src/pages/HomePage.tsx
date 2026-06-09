@@ -17,10 +17,14 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useRef } from "react";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { getWhatsAppUrl } from "../utils/whatsapp";
 
 const LOCAL_BUSINESS_SCHEMA = createLocalBusinessSchema();
 
-const WHATSAPP_URL = "https://wa.me/918000978809";
+const WHATSAPP_URL = getWhatsAppUrl(
+  "I am interested in Sky Charter India aviation services",
+);
 
 const STATS = [
   { value: "5+", label: "Trusted Operator Partners" },
@@ -156,11 +160,14 @@ export default function HomePage() {
         title="Sky Charter India | Premium Private Jet & Helicopter Booking"
         description="Book private jets, helicopters, wedding aviation, air ambulance and luxury charter services across India. Trusted operator network. Inquire for instant quote."
         keywords="private jet charter india, helicopter booking india, wedding helicopter, air ambulance india, luxury aviation"
+        canonicalUrl="https://skycharterindia.com"
         schema={LOCAL_BUSINESS_SCHEMA}
       />
       {/* ── HERO ─────────────────────────────────────────────────── */}
       <section
         data-ocid="hero.section"
+        role="img"
+        aria-label="Luxury private jet flying over India skyline at sunset"
         className="relative min-h-screen flex items-center justify-center overflow-hidden"
         style={{
           backgroundImage: `url('/assets/generated/hero-aviation.dim_1920x1080.jpg')`,
@@ -612,6 +619,8 @@ export default function HomePage() {
           </motion.div>
         </div>
       </section>
+
+      <TestimonialsSection />
 
       {/* ── FAQ ──────────────────────────────────────────────────── */}
       <section data-ocid="faq.section" className="py-24 bg-jet-black relative">

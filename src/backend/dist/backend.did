@@ -17,12 +17,17 @@ type UpdateEmptyLegDealArgs =
  };
 type UpdateBlogPostArgs = 
  record {
+   authorBio: opt text;
+   authorName: opt text;
    category: opt text;
    content: opt text;
    excerpt: opt text;
+   imageUrl: opt text;
    isPublished: opt bool;
    publishDate: opt text;
    seoMeta: opt SeoMeta;
+   slug: opt text;
+   tags: opt vec text;
    title: opt text;
  };
 type Timestamp = int;
@@ -154,12 +159,17 @@ type CreateEmptyLegDealArgs =
  };
 type CreateBlogPostArgs = 
  record {
+   authorBio: text;
+   authorName: text;
    category: text;
    content: text;
    excerpt: text;
+   imageUrl: text;
    isPublished: bool;
    publishDate: text;
    seoMeta: SeoMeta;
+   slug: text;
+   tags: vec text;
    title: text;
  };
 type ContactFormId = nat;
@@ -182,17 +192,25 @@ type ContactForm =
 type BlogPostId = nat;
 type BlogPost = 
  record {
+   authorBio: text;
    authorId: UserId;
+   authorName: text;
    category: text;
    content: text;
    createdAt: Timestamp;
    excerpt: text;
    id: BlogPostId;
+   imageUrl: text;
    isPublished: bool;
    publishDate: text;
+   readingTimeMinutes: nat;
    seoMeta: SeoMeta;
+   slug: text;
+   tags: vec text;
    title: text;
    updatedAt: Timestamp;
+   viewCount: nat;
+   wordCount: nat;
  };
 type AvailabilityStatus = 
  variant {
@@ -201,12 +219,24 @@ type AvailabilityStatus =
    sold;
  };
 service : {
+  /// bootstrapAdmin — one-shot admin claim.
+  /// The very first caller becomes admin permanently.
+  /// Subsequent calls are no-ops (bootstrap flag is already set).
+  /// Security: once bootstrapped, no one — not even another admin — can
+  /// replace the admin via this path; use setUserRole for role management.
   bootstrapAdmin: () -> ();
   createBlogPost: (args: CreateBlogPostArgs) -> (BlogPostId);
   createEmptyLegDeal: (args: CreateEmptyLegDealArgs) -> (EmptyLegDealId);
   createQuote: (args: CreateQuoteArgs) -> (QuoteId);
   deleteBlogPost: (id: BlogPostId) -> (bool);
   deleteEmptyLegDeal: (id: EmptyLegDealId) -> (bool);
+  /// getAdminAuditLog — returns recent admin-claim attempts.
+  /// Visible only to the current admin.
+  getAdminAuditLog: () -> (vec record {
+                                 text;
+                                 Timestamp;
+                               }) query;
+  getBlogCategories: () -> (vec text) query;
   getBlogPost: (id: BlogPostId) -> (opt BlogPost) query;
   getBlogPosts: () -> (vec BlogPost) query;
   getContactForms: () -> (vec ContactForm) query;
@@ -219,8 +249,18 @@ service : {
   getNewsletterSubscribers: () -> (vec NewsletterSubscriber) query;
   getOperators: () -> (vec Operator) query;
   getQuotesForInquiry: (inquiryId: InquiryId) -> (vec Quote) query;
+  getRelatedPosts: (id: BlogPostId, limit: nat) -> (vec BlogPost) query;
+  incrementViewCount: (id: BlogPostId) -> ();
+  /// isAdminBootstrapped — lightweight query used by the frontend
+  /// to decide whether to show the "Claim Admin Access" button.
   isAdminBootstrapped: () -> (bool) query;
   registerOperator: (args: RegisterOperatorArgs) -> (OperatorId);
+  /// resetAndClaimAdmin — allows the current admin to reclaim admin access,
+  /// for example after an accidental lock-out.
+  /// Security hardening:
+  ///   • If no admin exists yet (bootstrapped = false), behaves like bootstrapAdmin.
+  ///   • If an admin already exists, ONLY the existing admin may call this.
+  ///   • Any other caller receives a trap — the attempt is still audit-logged.
   resetAndClaimAdmin: () -> ();
   setUserRole: (target: UserId, role: Role) -> ();
   submitContactForm: (args: ContactFormArgs) -> (ContactFormId);

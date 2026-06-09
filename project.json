@@ -1,24 +1,25 @@
 {
-  "overview": "Sky Charter India — Ultra Luxury Aviation Marketplace and Concierge Platform for private jets, helicopters, wedding aviation, and air ambulance services across India.",
+  "overview": "Sky Charter India is an ultra-luxury aviation marketplace and concierge platform for booking private jets, helicopters, wedding aviation, air ambulance, and luxury tourism across India.",
   "features": [
-    "10 SEO landing pages for cities and services (Jaisalmer, Jaipur, Udaipur, Kedarnath, Wedding Helicopter, Air Ambulance)",
-    "Dynamic meta titles and descriptions on every page",
-    "Aviation services schema markup for Google rich results",
-    "Expanded popular routes with flight time and aircraft recommendations",
-    "Luxury inquiry form with WhatsApp CTA on every page",
-    "FAQ sections with structured data on all landing pages"
+    "Private jet and helicopter charter booking",
+    "Wedding helicopter and royal baraat services",
+    "Air ambulance and medical flight coordination",
+    "Luxury Rajasthan aviation tourism",
+    "VIP concierge and empty leg deals",
+    "Customer, operator, and admin dashboards",
+    "Blog CMS with SEO-optimized articles",
+    "WhatsApp and email inquiry system"
   ],
-  "category": "luxury-aviation-marketplace",
+  "category": "marketplace",
   "tags": [
     "aviation",
     "luxury",
-    "private-jet",
-    "helicopter",
     "india",
-    "rajasthan",
-    "seo",
-    "wedding",
-    "air-ambulance"
+    "helicopter",
+    "private-jet",
+    "air-ambulance",
+    "concierge",
+    "rajasthan"
   ],
-  "last_updated": "2026-05-30T03:40:09.011Z"
+  "last_updated": "2026-06-09T00:25:25.753Z"
 }

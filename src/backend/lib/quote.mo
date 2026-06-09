@@ -6,6 +6,9 @@ import List "mo:core/List";
 import InquiryTypes "../types/inquiry";
 
 module {
+  /// create — stores a new Quote linked to an inquiry and operator.
+  /// `validUntil` is a human-readable date string (e.g. "2026-07-01").
+  /// Returns the assigned QuoteId.
   public func create(
     quotes : Map.Map<Common.QuoteId, QuoteTypes.Quote>,
     state : { var nextQuoteId : Nat },
@@ -25,6 +28,8 @@ module {
     id;
   };
 
+  /// getForInquiry — returns all quotes linked to a specific inquiry.
+  /// Authorization must be enforced by the mixin before calling.
   public func getForInquiry(
     quotes : Map.Map<Common.QuoteId, QuoteTypes.Quote>,
     inquiryId : Common.InquiryId,
@@ -36,6 +41,8 @@ module {
     result.toArray();
   };
 
+  /// getMineByInquiry — returns quotes for an inquiry only when `caller` owns it.
+  /// Prevents a customer from reading another customer's quotes by guessing an inquiryId.
   public func getMineByInquiry(
     quotes : Map.Map<Common.QuoteId, QuoteTypes.Quote>,
     inquiryId : Common.InquiryId,

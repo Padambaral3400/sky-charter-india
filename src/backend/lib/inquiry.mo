@@ -5,6 +5,9 @@ import List "mo:core/List";
 import Time "mo:core/Time";
 
 module {
+  /// submit — creates a new Inquiry record and stores it.
+  /// `passengers` is stored as Nat — the frontend must send an integer (no bigint coercion needed).
+  /// Returns the assigned InquiryId (monotonically increasing Nat).
   public func submit(
     inquiries : Map.Map<Common.InquiryId, InquiryTypes.Inquiry>,
     state : { var nextInquiryId : Nat },
@@ -35,6 +38,7 @@ module {
     id;
   };
 
+  /// getAll — returns every inquiry. Callers must verify admin/operator role before calling.
   public func getAll(
     inquiries : Map.Map<Common.InquiryId, InquiryTypes.Inquiry>,
   ) : [InquiryTypes.Inquiry] {
@@ -45,6 +49,7 @@ module {
     result.toArray();
   };
 
+  /// getMine — returns only the inquiries whose customerId matches `caller`.
   public func getMine(
     inquiries : Map.Map<Common.InquiryId, InquiryTypes.Inquiry>,
     caller : Common.UserId,
@@ -56,6 +61,8 @@ module {
     result.toArray();
   };
 
+  /// updateStatus — transitions an inquiry to a new InquiryStatus.
+  /// Returns false when the inquiry id does not exist.
   public func updateStatus(
     inquiries : Map.Map<Common.InquiryId, InquiryTypes.Inquiry>,
     id : Common.InquiryId,

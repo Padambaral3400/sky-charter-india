@@ -18,8 +18,10 @@ import {
 import { motion } from "motion/react";
 import { useState } from "react";
 import { InquiryForm } from "../components/InquiryForm";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { getCityWhatsAppUrl } from "../utils/whatsapp";
 
-const WHATSAPP_URL = `https://wa.me/918000978809?text=${encodeURIComponent("Hello, I'd like to book a helicopter baraat for my wedding through Sky Charter India.")}`;
+const WHATSAPP_URL = getCityWhatsAppUrl("helicopterBaraat");
 
 const SERVICES = [
   {
@@ -112,11 +114,11 @@ const RELATED = [
     label: "Wedding Helicopter Rajasthan",
     href: "/wedding-helicopter-rajasthan",
   },
-  { label: "Wedding Helicopter", href: "/wedding-helicopter" },
   {
     label: "Rajasthan Helicopter Tourism",
     href: "/rajasthan-helicopter-tourism",
   },
+  { label: "Jodhpur Helicopter Booking", href: "/jodhpur-helicopter-booking" },
 ];
 
 const faqSchemaData = FAQS.map((f) => ({ question: f.q, answer: f.a }));
@@ -187,6 +189,8 @@ export default function HelicopterBaaratPage() {
       >
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Sky Charter India Wedding Helicopter Baraat — royal groom arrival by helicopter with flower shower and grand Rajasthan procession"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1519741497674-611481863552?w=1920')",
@@ -485,7 +489,9 @@ export default function HelicopterBaaratPage() {
         </div>
       </section>
 
-      {/* Related Experiences */}
+      <TestimonialsSection />
+
+      {/* Related Services */}
       <section className="py-20 px-6" data-ocid="baraat.related_section">
         <div className="max-w-5xl mx-auto">
           <motion.div
@@ -498,7 +504,7 @@ export default function HelicopterBaaratPage() {
               Explore More
             </p>
             <h2 className="font-display text-2xl font-bold text-white">
-              Related Wedding Experiences
+              Related Services
             </h2>
           </motion.div>
           <div className="flex flex-wrap gap-4 justify-center">

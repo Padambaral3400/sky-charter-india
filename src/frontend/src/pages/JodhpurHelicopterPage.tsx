@@ -14,7 +14,12 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { InquiryForm } from "../components/InquiryForm";
 
-const WHATSAPP_URL = `https://wa.me/918000978809?text=${encodeURIComponent("Hello, I'd like to book a helicopter in Jodhpur through Sky Charter India.")}`;
+import { TestimonialsSection } from "@/components/TestimonialsSection";
+import { getWhatsAppUrl } from "../utils/whatsapp";
+
+const WHATSAPP_URL = getWhatsAppUrl(
+  "Hello, I'd like to book a helicopter in Jodhpur through Sky Charter India.",
+);
 
 const SERVICES = [
   {
@@ -121,10 +126,13 @@ const FAQS = [
 ];
 
 const RELATED = [
-  { label: "Jaisalmer Helicopter Tour", href: "/luxury-tourism" },
-  { label: "Rajasthan Luxury Tourism", href: "/luxury-tourism" },
+  { label: "Jaisalmer Helicopter Tour", href: "/jaisalmer-helicopter-tour" },
+  { label: "Jaipur Helicopter Ride", href: "/jaipur-helicopter-ride" },
+  {
+    label: "Rajasthan Helicopter Tourism",
+    href: "/rajasthan-helicopter-tourism",
+  },
   { label: "Wedding Helicopter", href: "/wedding-helicopter-rajasthan" },
-  { label: "VIP Concierge Services", href: "/vip-concierge" },
 ];
 
 function FaqItem({ q, a, index }: { q: string; a: string; index: number }) {
@@ -167,14 +175,18 @@ export default function JodhpurHelicopterPage() {
         title="Jodhpur Helicopter Booking | Mehrangarh Fort Aerial Tour | Sky Charter India"
         description="Book helicopter tours and transfers in Jodhpur. Aerial views of Mehrangarh Fort, Umaid Bhawan Palace and the Blue City. Inquire for availability."
         keywords="Jodhpur helicopter booking, Mehrangarh Fort helicopter tour, Blue City aerial tour"
+        canonicalUrl="https://skycharterindia.com/jodhpur-helicopter-booking"
       />
       {/* Hero Section */}
       <section
         className="relative min-h-[75vh] flex items-center justify-center overflow-hidden"
         data-ocid="jodhpur.hero_section"
       >
+        {/* CSS background image — candidate for <picture> conversion for improved lazy loading */}
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Helicopter flying over Mehrangarh Fort in Jodhpur Rajasthan"
           style={{
             backgroundImage:
               "url('/assets/generated/jodhpur-helicopter-hero.dim_1600x900.jpg')",
@@ -519,6 +531,8 @@ export default function JodhpurHelicopterPage() {
           </div>
         </div>
       </section>
+
+      <TestimonialsSection />
 
       {/* Aviation Disclaimer */}
       <div className="px-6 pb-8">

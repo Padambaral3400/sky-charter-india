@@ -1,9 +1,12 @@
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { SeoHead } from "@/components/SeoHead";
+import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { Badge } from "@/components/ui/badge";
 import { AlertCircle, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
+import { getWhatsAppUrl } from "../utils/whatsapp";
 
-const WHATSAPP = "https://wa.me/918000978809";
+const WHATSAPP = getWhatsAppUrl("I need empty leg deal information");
 
 type AvailabilityStatus = "Available" | "Limited" | "Reserved";
 
@@ -107,11 +110,18 @@ export default function EmptyLegDealsPage() {
         title="Empty Leg Flights India | Discounted Charter Deals | Sky Charter India"
         description="Request empty leg flight deals across India. Luxury private jet and helicopter charter at reduced rates. Limited availability — inquire now."
         keywords="empty leg flights India, cheap private jet India, discounted charter flights"
+        canonicalUrl="https://skycharterindia.com/empty-leg-deals"
+      />
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "Empty Leg Deals" }]}
       />
       {/* Hero */}
       <section className="relative min-h-[65vh] flex items-center justify-center overflow-hidden">
+        {/* CSS background image — candidate for <picture> conversion for improved lazy loading */}
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Empty leg private jet deals available for luxury charter flights"
           style={{
             backgroundImage:
               "url('/assets/generated/empty-leg-hero.dim_1600x900.jpg')",
@@ -310,6 +320,47 @@ export default function EmptyLegDealsPage() {
           </motion.div>
         </div>
       </section>
+
+      {/* Related Services */}
+      <section className="py-20 px-6" style={{ background: "#0a0a0a" }}>
+        <div className="max-w-5xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-10"
+          >
+            <p className="font-ui text-[#D4AF37] text-xs uppercase tracking-widest mb-3">
+              Explore More
+            </p>
+            <h2 className="font-display text-2xl font-bold text-white">
+              Related Services
+            </h2>
+          </motion.div>
+          <div className="flex flex-wrap justify-center gap-4">
+            {[
+              { label: "Private Jets", href: "/private-jets" },
+              { label: "Popular Routes", href: "/popular-routes" },
+              { label: "Fleet Categories", href: "/fleet-categories" },
+            ].map((r, i) => (
+              <motion.a
+                key={r.href}
+                href={r.href}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.08 }}
+                data-ocid={`empty-leg.related.item.${i + 1}`}
+                className="inline-block glass-card px-6 py-3 font-ui text-sm text-[#D4AF37] hover:border-[#D4AF37]/40 hover:bg-[#D4AF37]/5 transition-smooth rounded-xl"
+              >
+                {r.label}
+              </motion.a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <TestimonialsSection />
 
       {/* CTA */}
       <section className="py-20 px-6" style={{ background: "#070707" }}>

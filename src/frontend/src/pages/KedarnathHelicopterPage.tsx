@@ -14,8 +14,10 @@ import {
 import { motion } from "motion/react";
 import { useState } from "react";
 import { InquiryForm } from "../components/InquiryForm";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { getCityWhatsAppUrl } from "../utils/whatsapp";
 
-const WHATSAPP_URL = `https://wa.me/918000978809?text=${encodeURIComponent("Hello, I'd like to book a Kedarnath helicopter transfer through Sky Charter India.")}`;
+const WHATSAPP_URL = getCityWhatsAppUrl("kedarnath");
 
 const SERVICES = [
   {
@@ -82,8 +84,11 @@ const TRUST_INDICATORS = [
 
 const RELATED = [
   { label: "Vaishno Devi Helicopter", href: "/vaishno-devi-helicopter" },
-  { label: "Helicopter Booking", href: "/helicopter-booking" },
-  { label: "Luxury Tourism", href: "/luxury-tourism" },
+  {
+    label: "Rajasthan Helicopter Tourism",
+    href: "/rajasthan-helicopter-tourism",
+  },
+  { label: "Helicopter Booking", href: "/helicopters" },
 ];
 
 const faqSchema = createFaqSchema(
@@ -137,6 +142,7 @@ export default function KedarnathHelicopterPage() {
         title="Kedarnath Helicopter Booking | Sacred Shrine Air Transfer | Sky Charter India"
         description="Book helicopter transfers to Kedarnath shrine. Avoid the trek, reach Kedarnath in minutes. Luxury coordination for pilgrimage and religious tourism."
         keywords="Kedarnath helicopter booking, Kedarnath air transfer, pilgrimage helicopter India"
+        canonicalUrl="https://skycharterindia.com/kedarnath-helicopter-booking"
         schema={[faqSchema, breadcrumbSchema]}
       />
 
@@ -147,6 +153,8 @@ export default function KedarnathHelicopterPage() {
       >
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Sky Charter India Kedarnath Helicopter — premium helicopter transfers to Kedarnath temple in Uttarakhand Himalayas"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920')",
@@ -419,14 +427,16 @@ export default function KedarnathHelicopterPage() {
         </div>
       </section>
 
-      {/* Related Experiences */}
+      <TestimonialsSection />
+
+      {/* Related Services */}
       <section
         className="py-16 px-6 bg-[#111111]"
         data-ocid="kedarnath.related_section"
       >
         <div className="max-w-4xl mx-auto">
           <p className="font-ui text-[#D4AF37] text-xs uppercase tracking-widest mb-6 text-center">
-            Explore More
+            Related Services
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
             {RELATED.map((r) => (

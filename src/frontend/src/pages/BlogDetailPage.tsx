@@ -1,9 +1,28 @@
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
+import { SeoHead } from "@/components/SeoHead";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGetBlogPost, useGetBlogPosts } from "@/hooks/useQueries";
+import {
+  useGetBlogPost,
+  useGetBlogPosts,
+  useIncrementViewCount,
+  useRelatedPosts,
+} from "@/hooks/useQueries";
+import {
+  createBreadcrumbSchema,
+  generateArticleSchema,
+} from "@/utils/seoSchemas";
 import { Link, useParams } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Calendar, User } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Calendar,
+  Clock,
+  Tag,
+  User,
+} from "lucide-react";
 import { motion } from "motion/react";
+import { useEffect } from "react";
 
 const CATEGORY_COLORS: Record<string, string> = {
   "Private Jet Guides": "#4A90D9",
@@ -45,13 +64,68 @@ export default function BlogDetailPage() {
   const { id } = useParams({ strict: false }) as { id: string };
   const postId = BigInt(id ?? "0");
   const { data: post, isLoading } = useGetBlogPost(postId);
-  const { data: allPosts } = useGetBlogPosts();
+  const { data: relatedPosts } = useRelatedPosts(postId, 3);
+  const incrementView = useIncrementViewCount();
 
-  const related = allPosts?.filter((p) => p.id !== postId).slice(0, 3) ?? [];
+  useEffect(() => {
+    if (postId > 0n) {
+      incrementView.mutate(postId);
+    }
+  }, [postId, incrementView]);
+
+  const related = relatedPosts ?? [];
   const color = post ? CATEGORY_COLORS[post.category] || "#D4AF37" : "#D4AF37";
+
+  const canonicalUrl = post
+    ? `https://skycharterindia.com/blog/${post.id.toString()}`
+    : "https://skycharterindia.com/blog";
+
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: "https://skycharterindia.com/" },
+    { name: "Blog", url: "https://skycharterindia.com/blog" },
+    ...(post
+      ? [
+          {
+            name: post.title,
+            url: canonicalUrl,
+          },
+        ]
+      : []),
+  ]);
+
+  const articleSchema = post
+    ? generateArticleSchema(
+        {
+          title: post.title,
+          authorName: post.authorName,
+          publishDate: post.publishDate,
+          updatedAt: post.updatedAt,
+          imageUrl: post.imageUrl,
+          excerpt: post.excerpt,
+          slug: post.slug,
+        },
+        "https://skycharterindia.com",
+      )
+    : null;
 
   return (
     <div className="min-h-screen bg-[#070707]">
+      <SeoHead
+        title={
+          post
+            ? `${post.title} | Sky Charter India Blog`
+            : "Blog | Sky Charter India"
+        }
+        description={
+          post?.excerpt ||
+          "Aviation insights, luxury travel guides, and charter expertise from Sky Charter India."
+        }
+        canonicalUrl={canonicalUrl}
+        schema={
+          articleSchema ? [breadcrumbSchema, articleSchema] : [breadcrumbSchema]
+        }
+        ogImage={post?.imageUrl}
+      />
       <div className="container mx-auto px-6 py-20 max-w-4xl">
         {/* Breadcrumb */}
         <motion.div
@@ -66,6 +140,15 @@ export default function BlogDetailPage() {
             <ArrowLeft className="w-4 h-4" /> Back to Insights
           </Link>
         </motion.div>
+
+        <PageBreadcrumb
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Blog", href: "/blog" },
+            ...(post ? [{ label: post.title }] : []),
+          ]}
+          skipSchema={true}
+        />
 
         {isLoading ? (
           <ArticleSkeleton />
@@ -120,8 +203,14 @@ export default function BlogDetailPage() {
               </div>
               <div className="flex items-center gap-2 text-muted-foreground text-sm">
                 <User className="w-4 h-4 text-[#D4AF37]/60" />
-                <span>Sky Charter India Editorial</span>
+                <span>{post.authorName || "Sky Charter India Editorial"}</span>
               </div>
+              {post.readingTimeMinutes > 0 && (
+                <div className="flex items-center gap-2 text-[#D4AF37] text-xs uppercase tracking-wider px-3 py-1 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>{post.readingTimeMinutes} min read</span>
+                </div>
+              )}
               <Badge className="border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#D4AF37] text-xs">
                 {post.category}
               </Badge>
@@ -144,14 +233,47 @@ export default function BlogDetailPage() {
 
             {/* Content */}
             <div className="prose prose-invert max-w-none">
-              {post.content.split("\n\n").map((paragraph) => (
+              {post.content.split("\n\n").map((paragraph, idx) => (
                 <p
-                  key={paragraph.slice(0, 30) || Math.random().toString()}
+                  key={`para-${idx}-${paragraph.slice(0, 10)}`}
                   className="text-foreground/80 leading-relaxed mb-6 text-base"
                 >
                   {paragraph}
                 </p>
               ))}
+            </div>
+
+            {/* Tags */}
+            {post.tags.length > 0 && (
+              <div className="mt-10 flex flex-wrap items-center gap-2">
+                <Tag className="w-4 h-4 text-[#D4AF37]/60 mr-1" />
+                {post.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="text-xs px-3 py-1 rounded-full border border-[#D4AF37]/30 text-[#D4AF37] bg-[#D4AF37]/10 uppercase tracking-wider"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Author Bio */}
+            <div className="mt-12 pt-8 border-t border-[#D4AF37]/20">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 flex items-center justify-center flex-shrink-0">
+                  <User className="w-5 h-5 text-[#D4AF37]" />
+                </div>
+                <div>
+                  <p className="text-foreground font-semibold text-sm">
+                    {post.authorName || "Sky Charter India Editorial"}
+                  </p>
+                  <p className="text-muted-foreground text-sm mt-1 leading-relaxed">
+                    {post.authorBio ||
+                      "Aviation insights and luxury travel expertise from India's premium private jet and helicopter booking marketplace."}
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* WhatsApp CTA */}
@@ -176,6 +298,35 @@ export default function BlogDetailPage() {
             </div>
           </motion.article>
         )}
+
+        {/* Internal Quick Links */}
+        <section
+          className="mt-16 py-10 border-t border-white/5"
+          data-ocid="blog_detail.quick_links"
+        >
+          <h2
+            className="text-xl font-bold mb-6 text-center"
+            style={{ fontFamily: '"Playfair Display", serif' }}
+          >
+            Explore <span className="gold-gradient-text">More</span>
+          </h2>
+          <div className="flex flex-wrap justify-center gap-3">
+            {[
+              { label: "All Insights", href: "/blog" },
+              { label: "Our Services", href: "/private-jets" },
+              { label: "Back to Home", href: "/" },
+            ].map((link) => (
+              <Link
+                key={link.href}
+                to={link.href}
+                className="px-5 py-2 rounded-full border border-[#D4AF37]/30 text-[#D4AF37] text-xs uppercase tracking-widest hover:bg-[#D4AF37]/10 transition-smooth"
+                data-ocid={`blog_detail.quick_link.${link.label.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {/* Related Articles */}
         {related.length > 0 && (

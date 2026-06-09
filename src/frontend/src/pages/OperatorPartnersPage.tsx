@@ -1,4 +1,6 @@
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { SeoHead } from "@/components/SeoHead";
+import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,6 +103,10 @@ export default function OperatorPartnersPage() {
         title="Operator Partner Network | Join Sky Charter India"
         description="Join Sky Charter India's trusted operator network. Get leads, marketplace visibility and fleet exposure across India's premium aviation marketplace."
         keywords="aviation operator partner India, helicopter charter operator, private jet operator network"
+        canonicalUrl="https://skycharterindia.com/operator-partners"
+      />
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "Operator Partners" }]}
       />
       {/* Hero */}
       <section className="relative py-32 overflow-hidden">
@@ -474,6 +480,41 @@ export default function OperatorPartnersPage() {
           </div>
         </div>
       </section>
+
+      {/* Related Links */}
+      <section className="py-20">
+        <div className="container mx-auto px-6">
+          <div className="text-center mb-10">
+            <p className="text-[#D4AF37] text-xs uppercase tracking-widest mb-3">
+              Explore More
+            </p>
+            <h2
+              className="font-bold text-2xl text-foreground"
+              style={{ fontFamily: '"Playfair Display", serif' }}
+            >
+              Related Pages
+            </h2>
+          </div>
+          <div className="flex flex-wrap justify-center gap-4">
+            {[
+              { label: "Home", href: "/" },
+              { label: "Contact Us", href: "/contact" },
+              { label: "About Sky Charter India", href: "/about" },
+            ].map((r, i) => (
+              <a
+                key={r.href}
+                href={r.href}
+                data-ocid={`operator.related.item.${i + 1}`}
+                className="glass-card px-6 py-3 text-sm text-[#D4AF37] font-ui hover:border-[#D4AF37]/40 hover:bg-[#D4AF37]/5 transition-smooth rounded-xl"
+              >
+                {r.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <TestimonialsSection />
 
       {/* Aviation Disclaimer */}
       <section className="py-12 border-t border-white/5">

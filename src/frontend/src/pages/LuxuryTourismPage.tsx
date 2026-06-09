@@ -1,9 +1,12 @@
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { SeoHead } from "@/components/SeoHead";
 import { Badge } from "@/components/ui/badge";
 import { ChevronRight, MapPin } from "lucide-react";
 import { motion } from "motion/react";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { SERVICE_MESSAGES, getWhatsAppUrl } from "../utils/whatsapp";
 
-const WHATSAPP = "https://wa.me/918000978809";
+const WHATSAPP = getWhatsAppUrl(SERVICE_MESSAGES.luxuryTourism);
 
 const experiences = [
   {
@@ -87,11 +90,17 @@ export default function LuxuryTourismPage() {
         title="Rajasthan Luxury Air Tourism | Helicopter Safaris | Sky Charter India"
         description="Explore Jodhpur, Jaisalmer, Udaipur by air. Luxury helicopter safaris, palace flyovers, desert aerials and VIP resort access in Rajasthan."
         keywords="Rajasthan luxury air tour, helicopter safari Rajasthan, aerial tour India"
+        canonicalUrl="https://skycharterindia.com/luxury-tourism"
+      />
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "Luxury Tourism" }]}
       />
       {/* Hero */}
       <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Aerial view of Udaipur palace and lake from luxury helicopter"
           style={{
             backgroundImage:
               "url('/assets/generated/rajasthan-aerial-hero.dim_1600x900.jpg')",
@@ -251,6 +260,59 @@ export default function LuxuryTourismPage() {
           </div>
         </div>
       </section>
+
+      {/* Related Services */}
+      <section
+        className="py-16 px-6"
+        style={{ background: "rgba(255,255,255,0.015)" }}
+      >
+        <div className="max-w-5xl mx-auto">
+          <h2 className="font-display text-2xl font-bold text-white mb-8 text-center">
+            Related <span className="gold-gradient-text">Services</span>
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              {
+                label: "Helicopter Charter",
+                href: "/helicopters",
+                icon: "\u{1F681}",
+                desc: "All helicopter services",
+              },
+              {
+                label: "Jodhpur Helicopter",
+                href: "/jodhpur-helicopter",
+                icon: "\u{1F535}",
+                desc: "Blue city aerial tours",
+              },
+              {
+                label: "VIP Concierge",
+                href: "/vip-concierge",
+                icon: "\u{1F451}",
+                desc: "Full luxury coordination",
+              },
+            ].map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                className="glass-card p-6 hover:border-[#D4AF37]/30 transition-smooth flex items-center gap-4 group"
+                data-ocid={`luxury-tourism.related-service.${link.label.toLowerCase().replace(/\s+/g, "-")}`}
+              >
+                <span className="text-2xl">{link.icon}</span>
+                <div>
+                  <p className="font-display text-sm font-bold text-white group-hover:text-[#D4AF37] transition-colors">
+                    {link.label}
+                  </p>
+                  <p className="font-body text-xs text-white/50 mt-0.5">
+                    {link.desc}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <TestimonialsSection />
 
       {/* WhatsApp CTA */}
       <section

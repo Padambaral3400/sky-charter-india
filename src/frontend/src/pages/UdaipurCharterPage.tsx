@@ -15,7 +15,12 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { InquiryForm } from "../components/InquiryForm";
 
-const WHATSAPP_URL = `https://wa.me/918000978809?text=${encodeURIComponent("Hello, I'd like to book a luxury charter to Udaipur through Sky Charter India.")}`;
+import { TestimonialsSection } from "@/components/TestimonialsSection";
+import { getWhatsAppUrl } from "../utils/whatsapp";
+
+const WHATSAPP_URL = getWhatsAppUrl(
+  "Hello, I'm interested in a luxury charter to Udaipur through Sky Charter India.",
+);
 
 const SERVICES = [
   {
@@ -82,11 +87,9 @@ const TRUST_INDICATORS = [
 
 const RELATED = [
   { label: "Jaipur Helicopter Ride", href: "/jaipur-helicopter-ride" },
-  {
-    label: "Wedding Helicopter Rajasthan",
-    href: "/wedding-helicopter-rajasthan",
-  },
+  { label: "Jodhpur Helicopter Booking", href: "/jodhpur-helicopter-booking" },
   { label: "Luxury Tourism", href: "/luxury-tourism" },
+  { label: "VIP Concierge", href: "/vip-concierge" },
 ];
 
 const faqSchema = createFaqSchema(
@@ -140,6 +143,7 @@ export default function UdaipurCharterPage() {
         title="Udaipur Luxury Charter | Lake City Private Aviation | Sky Charter India"
         description="Book private jets and helicopters to Udaipur. Aerial views of Lake Pichola, City Palace and Aravalli hills. Luxury charter coordination for the Venice of the East."
         keywords="Udaipur luxury charter, Udaipur helicopter, Lake City private jet"
+        canonicalUrl="https://skycharterindia.com/udaipur-luxury-charter"
         schema={[faqSchema, breadcrumbSchema]}
       />
 
@@ -148,8 +152,11 @@ export default function UdaipurCharterPage() {
         className="relative min-h-[75vh] flex items-center justify-center overflow-hidden"
         data-ocid="udaipur.hero_section"
       >
+        {/* CSS background image — candidate for <picture> conversion for improved lazy loading */}
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Luxury charter flight over Udaipur lake palace Rajasthan"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1580060839134-75a5edca2e99?w=1920')",
@@ -419,11 +426,11 @@ export default function UdaipurCharterPage() {
             Explore More
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
-            {RELATED.map((r) => (
+            {RELATED.map((r, i) => (
               <Link
                 key={r.href}
                 to={r.href}
-                data-ocid="udaipur.related.link"
+                data-ocid={`udaipur.related.item.${i + 1}`}
                 className="px-5 py-2.5 rounded-full glass-card text-white/70 text-sm font-ui hover:text-[#D4AF37] hover:border-[#D4AF37]/30 transition-smooth"
               >
                 {r.label}
@@ -432,6 +439,8 @@ export default function UdaipurCharterPage() {
           </div>
         </div>
       </section>
+
+      <TestimonialsSection />
 
       {/* Aviation Disclaimer */}
       <section className="py-10 px-6" data-ocid="udaipur.disclaimer_section">

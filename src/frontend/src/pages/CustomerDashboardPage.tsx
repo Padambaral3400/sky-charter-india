@@ -3,7 +3,16 @@ import { InquiryStatus } from "@/backend";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetMyInquiries, useGetMyQuotes } from "@/hooks/useQueries";
 import { useInternetIdentity } from "@caffeineai/core-infrastructure";
-import { Clock, Download, Heart, LogIn, Plane, Star, User } from "lucide-react";
+import {
+  Clock,
+  Download,
+  Heart,
+  LogIn,
+  LogOut,
+  Plane,
+  Star,
+  User,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -119,7 +128,7 @@ function LoginPrompt({ onLogin }: { onLogin: () => void }) {
 }
 
 export default function CustomerDashboardPage() {
-  const { identity, login, loginStatus } = useInternetIdentity();
+  const { identity, login, clear, loginStatus } = useInternetIdentity();
   const [activeTab, setActiveTab] = useState<Tab>("inquiries");
   const [displayName, setDisplayName] = useState("");
   const [editingName, setEditingName] = useState(false);
@@ -219,7 +228,7 @@ export default function CustomerDashboardPage() {
             </button>
           ))}
         </nav>
-        <div className="p-4 border-t border-white/10">
+        <div className="p-4 border-t border-white/10 space-y-2">
           <a
             href={WHATSAPP_URL}
             target="_blank"
@@ -229,6 +238,15 @@ export default function CustomerDashboardPage() {
           >
             24/7 Concierge
           </a>
+          <button
+            type="button"
+            onClick={clear}
+            data-ocid="customer.logout_button"
+            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-ui font-semibold uppercase tracking-wider border border-[#D4AF37]/30 text-[#D4AF37] hover:bg-[#D4AF37]/10 transition-smooth"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Sign Out
+          </button>
         </div>
       </aside>
 

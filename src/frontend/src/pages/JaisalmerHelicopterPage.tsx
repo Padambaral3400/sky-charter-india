@@ -14,7 +14,12 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { InquiryForm } from "../components/InquiryForm";
 
-const WHATSAPP_URL = `https://wa.me/918000978809?text=${encodeURIComponent("Hello, I'd like to book a Jaisalmer helicopter tour through Sky Charter India.")}`;
+import { TestimonialsSection } from "@/components/TestimonialsSection";
+import { getWhatsAppUrl } from "../utils/whatsapp";
+
+const WHATSAPP_URL = getWhatsAppUrl(
+  "Hello, I'm interested in a Jaisalmer helicopter tour through Sky Charter India.",
+);
 
 const SERVICES = [
   {
@@ -85,6 +90,7 @@ const RELATED = [
     label: "Rajasthan Helicopter Tourism",
     href: "/rajasthan-helicopter-tourism",
   },
+  { label: "Jaipur Helicopter Ride", href: "/jaipur-helicopter-ride" },
   { label: "Luxury Tourism", href: "/luxury-tourism" },
 ];
 
@@ -139,6 +145,7 @@ export default function JaisalmerHelicopterPage() {
         title="Jaisalmer Helicopter Tour | Desert Aerial Safari | Sky Charter India"
         description="Book helicopter tours over Jaisalmer's golden desert, Sam Sand Dunes, Sonar Qila Fort and Patwon Ki Haveli. Luxury aerial safari experiences."
         keywords="Jaisalmer helicopter tour, Jaisalmer aerial safari, Sonar Qila helicopter"
+        canonicalUrl="https://skycharterindia.com/jaisalmer-helicopter-tour"
         schema={[faqSchema, breadcrumbSchema]}
       />
 
@@ -147,8 +154,11 @@ export default function JaisalmerHelicopterPage() {
         className="relative min-h-[75vh] flex items-center justify-center overflow-hidden"
         data-ocid="jaisalmer.hero_section"
       >
+        {/* CSS background image — candidate for <picture> conversion for improved lazy loading */}
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Helicopter tour over golden Jaisalmer desert and fort"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1594223274512-ad4803739b7c?w=1920')",
@@ -421,11 +431,11 @@ export default function JaisalmerHelicopterPage() {
             Explore More
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
-            {RELATED.map((r) => (
+            {RELATED.map((r, i) => (
               <Link
                 key={r.href}
                 to={r.href}
-                data-ocid="jaisalmer.related.link"
+                data-ocid={`jaisalmer.related.item.${i + 1}`}
                 className="px-5 py-2.5 rounded-full glass-card text-white/70 text-sm font-ui hover:text-[#D4AF37] hover:border-[#D4AF37]/30 transition-smooth"
               >
                 {r.label}
@@ -434,6 +444,8 @@ export default function JaisalmerHelicopterPage() {
           </div>
         </div>
       </section>
+
+      <TestimonialsSection />
 
       {/* Aviation Disclaimer */}
       <section className="py-10 px-6" data-ocid="jaisalmer.disclaimer_section">

@@ -1,5 +1,8 @@
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { SeoHead } from "@/components/SeoHead";
-const WHATSAPP_URL = "https://wa.me/918000978809";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { SERVICE_MESSAGES, getWhatsAppUrl } from "../utils/whatsapp";
+const WHATSAPP_URL = getWhatsAppUrl(SERVICE_MESSAGES.privateJets);
 
 interface AircraftCategory {
   name: string;
@@ -71,11 +74,17 @@ export default function PrivateJetsPage() {
         title="Private Jet Charter India | Luxury Business Aviation | Sky Charter India"
         description="Charter light jets, midsize jets, heavy jets and ultra-long-range jets across India. Trusted operators, 24/7 concierge. Request availability today."
         keywords="private jet charter India, luxury jet rental India, business aviation India"
+        canonicalUrl="https://skycharterindia.com/private-jets"
+      />
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "Private Jets" }]}
       />
       {/* Hero Section */}
       <section className="relative min-h-[60vh] flex items-center justify-center overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          role="img"
+          aria-label="Premium private jet charter aircraft on runway ready for departure"
           style={{
             backgroundImage:
               "url('/assets/generated/private-jets-hero.dim_1400x600.jpg')",
@@ -255,6 +264,59 @@ export default function PrivateJetsPage() {
           </div>
         </div>
       </section>
+
+      {/* Related Services */}
+      <section
+        className="py-16 px-6"
+        style={{ background: "rgba(255,255,255,0.015)" }}
+      >
+        <div className="max-w-5xl mx-auto">
+          <h2 className="font-display text-2xl font-bold text-white mb-8 text-center">
+            Related <span className="gold-gradient-text">Services</span>
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              {
+                label: "Empty Leg Deals",
+                href: "/empty-leg-deals",
+                icon: "💺",
+                desc: "Discounted availability flights",
+              },
+              {
+                label: "VIP Concierge",
+                href: "/vip-concierge",
+                icon: "👑",
+                desc: "End-to-end luxury coordination",
+              },
+              {
+                label: "Popular Routes",
+                href: "/popular-routes",
+                icon: "🗺️",
+                desc: "Most-requested charter routes",
+              },
+            ].map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                className="glass-card p-6 hover:border-[rgba(212,175,55,0.35)] transition-smooth flex items-center gap-4 group"
+                data-ocid={`private-jets.related-service.${link.label.toLowerCase().replace(/\s+/g, "-")}`}
+              >
+                <span className="text-2xl">{link.icon}</span>
+                <div>
+                  <p className="font-display text-sm font-bold text-white group-hover:text-[#D4AF37] transition-smooth">
+                    {link.label}
+                  </p>
+                  <p className="font-body text-xs text-muted-foreground mt-0.5">
+                    {link.desc}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <TestimonialsSection />
 
       {/* Disclaimer */}
       <section className="py-10 px-6">

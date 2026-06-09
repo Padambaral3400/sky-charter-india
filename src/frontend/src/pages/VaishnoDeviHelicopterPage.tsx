@@ -15,8 +15,10 @@ import {
 import { motion } from "motion/react";
 import { useState } from "react";
 import { InquiryForm } from "../components/InquiryForm";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { getCityWhatsAppUrl } from "../utils/whatsapp";
 
-const WHATSAPP_URL = `https://wa.me/918000978809?text=${encodeURIComponent("Hello, I'd like to book a Vaishno Devi helicopter transfer through Sky Charter India.")}`;
+const WHATSAPP_URL = getCityWhatsAppUrl("vaishnoDevi");
 
 const SERVICES = [
   {
@@ -82,8 +84,11 @@ const RELATED = [
     label: "Kedarnath Helicopter Booking",
     href: "/kedarnath-helicopter-booking",
   },
+  {
+    label: "Rajasthan Helicopter Tourism",
+    href: "/rajasthan-helicopter-tourism",
+  },
   { label: "Helicopter Booking", href: "/helicopters" },
-  { label: "Luxury Tourism", href: "/luxury-tourism" },
 ];
 
 const faqSchema = createFaqSchema(
@@ -137,6 +142,7 @@ export default function VaishnoDeviHelicopterPage() {
         title="Vaishno Devi Helicopter Booking | Shrine Air Transfer | Sky Charter India"
         description="Book helicopter transfers to Vaishno Devi shrine. Quick and comfortable air access to the sacred shrine in Jammu & Kashmir. Inquire for availability."
         keywords="Vaishno Devi helicopter booking, Vaishno Devi air transfer, Katra helicopter"
+        canonicalUrl="https://skycharterindia.com/vaishno-devi-helicopter"
         schema={[faqSchema, breadcrumbSchema]}
       />
 
@@ -147,6 +153,8 @@ export default function VaishnoDeviHelicopterPage() {
       >
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Sky Charter India Vaishno Devi Helicopter — VIP helicopter transfers to Vaishno Devi shrine in Trikuta mountains, Jammu"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1920')",
@@ -458,11 +466,13 @@ export default function VaishnoDeviHelicopterPage() {
         </div>
       </section>
 
-      {/* Related Experiences */}
+      <TestimonialsSection />
+
+      {/* Related Services */}
       <section className="py-16 px-6" data-ocid="vaishnodevi.related_section">
         <div className="max-w-4xl mx-auto">
           <p className="font-ui text-[#D4AF37] text-xs uppercase tracking-widest mb-6 text-center">
-            Explore More
+            Related Services
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
             {RELATED.map((r) => (

@@ -1,5 +1,8 @@
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { SeoHead } from "@/components/SeoHead";
-const WHATSAPP_URL = "https://wa.me/918000978809";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { SERVICE_MESSAGES, getWhatsAppUrl } from "../utils/whatsapp";
+const WHATSAPP_URL = getWhatsAppUrl(SERVICE_MESSAGES.helicopters);
 
 const HELICOPTER_SERVICES = [
   {
@@ -94,11 +97,17 @@ export default function HelicoptersPage() {
         title="Helicopter Booking India | Rajasthan Helicopter Tours | Sky Charter India"
         description="Book helicopters for Kedarnath, Vaishno Devi, Rajasthan tours, VIP transfers and aerial sightseeing. Pan India helicopter charter coordination."
         keywords="helicopter booking India, Rajasthan helicopter tour, helicopter charter India"
+        canonicalUrl="https://skycharterindia.com/helicopters"
+      />
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "Helicopter Booking" }]}
       />
       {/* Hero Section */}
       <section className="relative min-h-[60vh] flex items-center justify-center overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          role="img"
+          aria-label="Luxury helicopter flying over Rajasthan landscape"
           style={{
             backgroundImage:
               "url('/assets/generated/helicopters-hero.dim_1400x600.jpg')",
@@ -260,6 +269,59 @@ export default function HelicoptersPage() {
           </div>
         </div>
       </section>
+
+      {/* Related Services */}
+      <section
+        className="py-16 px-6"
+        style={{ background: "rgba(255,255,255,0.015)" }}
+      >
+        <div className="max-w-5xl mx-auto">
+          <h2 className="font-display text-2xl font-bold text-white mb-8 text-center">
+            Related <span className="gold-gradient-text">Services</span>
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              {
+                label: "Wedding Helicopter",
+                href: "/wedding-helicopter",
+                icon: "💍",
+                desc: "Royal baraat & bride entry",
+              },
+              {
+                label: "Jodhpur Helicopter",
+                href: "/jodhpur-helicopter",
+                icon: "🔵",
+                desc: "Blue city aerial tours",
+              },
+              {
+                label: "Rajasthan Tourism",
+                href: "/rajasthan-helicopter-tourism",
+                icon: "🏰",
+                desc: "Royal Rajasthan aerial tours",
+              },
+            ].map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                className="glass-card p-6 hover:border-[rgba(212,175,55,0.35)] transition-smooth flex items-center gap-4 group"
+                data-ocid={`helicopters.related-service.${link.label.toLowerCase().replace(/\s+/g, "-")}`}
+              >
+                <span className="text-2xl">{link.icon}</span>
+                <div>
+                  <p className="font-display text-sm font-bold text-white group-hover:text-[#D4AF37] transition-smooth">
+                    {link.label}
+                  </p>
+                  <p className="font-body text-xs text-muted-foreground mt-0.5">
+                    {link.desc}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <TestimonialsSection />
 
       {/* Disclaimer */}
       <section className="py-10 px-6">

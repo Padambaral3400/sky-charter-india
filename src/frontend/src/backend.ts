@@ -118,8 +118,13 @@ export interface UpdateBlogPostArgs {
     isPublished?: boolean;
     seoMeta?: SeoMeta;
     publishDate?: string;
+    slug?: string;
+    tags?: Array<string>;
+    authorName?: string;
+    imageUrl?: string;
     excerpt?: string;
     category?: string;
+    authorBio?: string;
 }
 export interface EmptyLegDeal {
     id: EmptyLegDealId;
@@ -144,8 +149,13 @@ export interface CreateBlogPostArgs {
     isPublished: boolean;
     seoMeta: SeoMeta;
     publishDate: string;
+    slug: string;
+    tags: Array<string>;
+    authorName: string;
+    imageUrl: string;
     excerpt: string;
     category: string;
+    authorBio: string;
 }
 export type QuoteId = bigint;
 export interface CreateInquiryArgs {
@@ -203,12 +213,20 @@ export interface BlogPost {
     content: string;
     isPublished: boolean;
     seoMeta: SeoMeta;
+    wordCount: bigint;
     authorId: UserId;
     publishDate: string;
     createdAt: Timestamp;
+    slug: string;
+    tags: Array<string>;
+    authorName: string;
+    readingTimeMinutes: bigint;
     updatedAt: Timestamp;
+    imageUrl: string;
+    viewCount: bigint;
     excerpt: string;
     category: string;
+    authorBio: string;
 }
 export type UserId = Principal;
 export type InquiryId = bigint;
@@ -271,12 +289,25 @@ export enum Role {
     operator = "operator"
 }
 export interface backendInterface {
+    /**
+     * / bootstrapAdmin — one-shot admin claim.
+     * / The very first caller becomes admin permanently.
+     * / Subsequent calls are no-ops (bootstrap flag is already set).
+     * / Security: once bootstrapped, no one — not even another admin — can
+     * / replace the admin via this path; use setUserRole for role management.
+     */
     bootstrapAdmin(): Promise<void>;
     createBlogPost(args: CreateBlogPostArgs): Promise<BlogPostId>;
     createEmptyLegDeal(args: CreateEmptyLegDealArgs): Promise<EmptyLegDealId>;
     createQuote(args: CreateQuoteArgs): Promise<QuoteId>;
     deleteBlogPost(id: BlogPostId): Promise<boolean>;
     deleteEmptyLegDeal(id: EmptyLegDealId): Promise<boolean>;
+    /**
+     * / getAdminAuditLog — returns recent admin-claim attempts.
+     * / Visible only to the current admin.
+     */
+    getAdminAuditLog(): Promise<Array<[string, Timestamp]>>;
+    getBlogCategories(): Promise<Array<string>>;
     getBlogPost(id: BlogPostId): Promise<BlogPost | null>;
     getBlogPosts(): Promise<Array<BlogPost>>;
     getContactForms(): Promise<Array<ContactForm>>;
@@ -289,8 +320,22 @@ export interface backendInterface {
     getNewsletterSubscribers(): Promise<Array<NewsletterSubscriber>>;
     getOperators(): Promise<Array<Operator>>;
     getQuotesForInquiry(inquiryId: InquiryId): Promise<Array<Quote>>;
+    getRelatedPosts(id: BlogPostId, limit: bigint): Promise<Array<BlogPost>>;
+    incrementViewCount(id: BlogPostId): Promise<void>;
+    /**
+     * / isAdminBootstrapped — lightweight query used by the frontend
+     * / to decide whether to show the "Claim Admin Access" button.
+     */
     isAdminBootstrapped(): Promise<boolean>;
     registerOperator(args: RegisterOperatorArgs): Promise<OperatorId>;
+    /**
+     * / resetAndClaimAdmin — allows the current admin to reclaim admin access,
+     * / for example after an accidental lock-out.
+     * / Security hardening:
+     * /   • If no admin exists yet (bootstrapped = false), behaves like bootstrapAdmin.
+     * /   • If an admin already exists, ONLY the existing admin may call this.
+     * /   • Any other caller receives a trap — the attempt is still audit-logged.
+     */
     resetAndClaimAdmin(): Promise<void>;
     setUserRole(target: UserId, role: Role): Promise<void>;
     submitContactForm(args: ContactFormArgs): Promise<ContactFormId>;
@@ -386,6 +431,34 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.deleteEmptyLegDeal(arg0);
+            return result;
+        }
+    }
+    async getAdminAuditLog(): Promise<Array<[string, Timestamp]>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAdminAuditLog();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAdminAuditLog();
+            return result;
+        }
+    }
+    async getBlogCategories(): Promise<Array<string>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getBlogCategories();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getBlogCategories();
             return result;
         }
     }
@@ -555,6 +628,34 @@ export class Backend implements backendInterface {
         } else {
             const result = await this.actor.getQuotesForInquiry(arg0);
             return from_candid_vec_n33(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getRelatedPosts(arg0: BlogPostId, arg1: bigint): Promise<Array<BlogPost>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getRelatedPosts(arg0, arg1);
+                return from_candid_vec_n17(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getRelatedPosts(arg0, arg1);
+            return from_candid_vec_n17(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async incrementViewCount(arg0: BlogPostId): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.incrementViewCount(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.incrementViewCount(arg0);
+            return result;
         }
     }
     async isAdminBootstrapped(): Promise<boolean> {
@@ -771,24 +872,40 @@ function from_candid_record_n13(_uploadFile: (file: ExternalBlob) => Promise<Uin
     content: string;
     isPublished: boolean;
     seoMeta: _SeoMeta;
+    wordCount: bigint;
     authorId: _UserId;
     publishDate: string;
     createdAt: _Timestamp;
+    slug: string;
+    tags: Array<string>;
+    authorName: string;
+    readingTimeMinutes: bigint;
     updatedAt: _Timestamp;
+    imageUrl: string;
+    viewCount: bigint;
     excerpt: string;
     category: string;
+    authorBio: string;
 }): {
     id: BlogPostId;
     title: string;
     content: string;
     isPublished: boolean;
     seoMeta: SeoMeta;
+    wordCount: bigint;
     authorId: UserId;
     publishDate: string;
     createdAt: Timestamp;
+    slug: string;
+    tags: Array<string>;
+    authorName: string;
+    readingTimeMinutes: bigint;
     updatedAt: Timestamp;
+    imageUrl: string;
+    viewCount: bigint;
     excerpt: string;
     category: string;
+    authorBio: string;
 } {
     return {
         id: value.id,
@@ -796,12 +913,20 @@ function from_candid_record_n13(_uploadFile: (file: ExternalBlob) => Promise<Uin
         content: value.content,
         isPublished: value.isPublished,
         seoMeta: from_candid_SeoMeta_n14(_uploadFile, _downloadFile, value.seoMeta),
+        wordCount: value.wordCount,
         authorId: value.authorId,
         publishDate: value.publishDate,
         createdAt: value.createdAt,
+        slug: value.slug,
+        tags: value.tags,
+        authorName: value.authorName,
+        readingTimeMinutes: value.readingTimeMinutes,
         updatedAt: value.updatedAt,
+        imageUrl: value.imageUrl,
+        viewCount: value.viewCount,
         excerpt: value.excerpt,
-        category: value.category
+        category: value.category,
+        authorBio: value.authorBio
     };
 }
 function from_candid_record_n15(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
@@ -1084,16 +1209,26 @@ function to_candid_record_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8A
     isPublished: boolean;
     seoMeta: SeoMeta;
     publishDate: string;
+    slug: string;
+    tags: Array<string>;
+    authorName: string;
+    imageUrl: string;
     excerpt: string;
     category: string;
+    authorBio: string;
 }): {
     title: string;
     content: string;
     isPublished: boolean;
     seoMeta: _SeoMeta;
     publishDate: string;
+    slug: string;
+    tags: Array<string>;
+    authorName: string;
+    imageUrl: string;
     excerpt: string;
     category: string;
+    authorBio: string;
 } {
     return {
         title: value.title,
@@ -1101,8 +1236,13 @@ function to_candid_record_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8A
         isPublished: value.isPublished,
         seoMeta: to_candid_SeoMeta_n3(_uploadFile, _downloadFile, value.seoMeta),
         publishDate: value.publishDate,
+        slug: value.slug,
+        tags: value.tags,
+        authorName: value.authorName,
+        imageUrl: value.imageUrl,
         excerpt: value.excerpt,
-        category: value.category
+        category: value.category,
+        authorBio: value.authorBio
     };
 }
 function to_candid_record_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
@@ -1165,16 +1305,26 @@ function to_candid_record_n44(_uploadFile: (file: ExternalBlob) => Promise<Uint8
     isPublished?: boolean;
     seoMeta?: SeoMeta;
     publishDate?: string;
+    slug?: string;
+    tags?: Array<string>;
+    authorName?: string;
+    imageUrl?: string;
     excerpt?: string;
     category?: string;
+    authorBio?: string;
 }): {
     title: [] | [string];
     content: [] | [string];
     isPublished: [] | [boolean];
     seoMeta: [] | [_SeoMeta];
     publishDate: [] | [string];
+    slug: [] | [string];
+    tags: [] | [Array<string>];
+    authorName: [] | [string];
+    imageUrl: [] | [string];
     excerpt: [] | [string];
     category: [] | [string];
+    authorBio: [] | [string];
 } {
     return {
         title: value.title ? candid_some(value.title) : candid_none(),
@@ -1182,8 +1332,13 @@ function to_candid_record_n44(_uploadFile: (file: ExternalBlob) => Promise<Uint8
         isPublished: value.isPublished ? candid_some(value.isPublished) : candid_none(),
         seoMeta: value.seoMeta ? candid_some(to_candid_SeoMeta_n3(_uploadFile, _downloadFile, value.seoMeta)) : candid_none(),
         publishDate: value.publishDate ? candid_some(value.publishDate) : candid_none(),
+        slug: value.slug ? candid_some(value.slug) : candid_none(),
+        tags: value.tags ? candid_some(value.tags) : candid_none(),
+        authorName: value.authorName ? candid_some(value.authorName) : candid_none(),
+        imageUrl: value.imageUrl ? candid_some(value.imageUrl) : candid_none(),
         excerpt: value.excerpt ? candid_some(value.excerpt) : candid_none(),
-        category: value.category ? candid_some(value.category) : candid_none()
+        category: value.category ? candid_some(value.category) : candid_none(),
+        authorBio: value.authorBio ? candid_some(value.authorBio) : candid_none()
     };
 }
 function to_candid_record_n46(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {

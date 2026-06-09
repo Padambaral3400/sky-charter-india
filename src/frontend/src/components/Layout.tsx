@@ -1,5 +1,6 @@
 import { createActor } from "@/backend";
 import { cn } from "@/lib/utils";
+import { DEFAULT_WHATSAPP_MESSAGE, getWhatsAppUrl } from "@/utils/whatsapp";
 import { useActor } from "@caffeineai/core-infrastructure";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
@@ -8,7 +9,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { WhatsAppPopupWidget } from "./WhatsAppPopupWidget";
 
-const WHATSAPP_URL = `https://wa.me/918000978809?text=${encodeURIComponent("Hello, I'd like to inquire about Sky Charter India services.")}`;
+const WHATSAPP_URL = getWhatsAppUrl(DEFAULT_WHATSAPP_MESSAGE);
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },

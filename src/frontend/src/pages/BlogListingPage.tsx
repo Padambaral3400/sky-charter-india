@@ -1,10 +1,12 @@
-import type { BlogPost } from "@/backend";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { SeoHead } from "@/components/SeoHead";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGetBlogPosts } from "@/hooks/useQueries";
+import { useBlogCategories, useGetBlogPosts } from "@/hooks/useQueries";
+import type { BlogPost } from "@/types";
+import { createCollectionPageSchema } from "@/utils/seoSchemas";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, Calendar } from "lucide-react";
+import { ArrowRight, BookOpen, Calendar, Clock, Tag } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 
@@ -22,6 +24,15 @@ const PLACEHOLDER_POSTS: BlogPost[] = [
     authorId: "" as unknown as import("@dfinity/principal").Principal,
     createdAt: 0n,
     updatedAt: 0n,
+    wordCount: 1200,
+    slug: "how-private-charter-booking-works",
+    tags: ["private jet", "charter", "guide"],
+    authorName: "Sky Charter India Editorial",
+    readingTimeMinutes: 5,
+    imageUrl: "/og-image.jpg",
+    viewCount: 0,
+    authorBio:
+      "Aviation insights and luxury travel expertise from India's premium private jet and helicopter booking marketplace.",
   },
   {
     id: 2n,
@@ -36,6 +47,15 @@ const PLACEHOLDER_POSTS: BlogPost[] = [
     authorId: "" as unknown as import("@dfinity/principal").Principal,
     createdAt: 0n,
     updatedAt: 0n,
+    wordCount: 1500,
+    slug: "best-helicopter-tours-rajasthan",
+    tags: ["helicopter", "rajasthan", "tourism"],
+    authorName: "Sky Charter India Editorial",
+    readingTimeMinutes: 6,
+    imageUrl: "/og-image.jpg",
+    viewCount: 0,
+    authorBio:
+      "Aviation insights and luxury travel expertise from India's premium private jet and helicopter booking marketplace.",
   },
   {
     id: 3n,
@@ -50,6 +70,15 @@ const PLACEHOLDER_POSTS: BlogPost[] = [
     authorId: "" as unknown as import("@dfinity/principal").Principal,
     createdAt: 0n,
     updatedAt: 0n,
+    wordCount: 1300,
+    slug: "royal-wedding-helicopter-ideas",
+    tags: ["wedding", "helicopter", "rajasthan"],
+    authorName: "Sky Charter India Editorial",
+    readingTimeMinutes: 5,
+    imageUrl: "/og-image.jpg",
+    viewCount: 0,
+    authorBio:
+      "Aviation insights and luxury travel expertise from India's premium private jet and helicopter booking marketplace.",
   },
   {
     id: 4n,
@@ -64,16 +93,16 @@ const PLACEHOLDER_POSTS: BlogPost[] = [
     authorId: "" as unknown as import("@dfinity/principal").Principal,
     createdAt: 0n,
     updatedAt: 0n,
+    wordCount: 1400,
+    slug: "rajasthan-luxury-aviation-experiences",
+    tags: ["rajasthan", "luxury", "aviation"],
+    authorName: "Sky Charter India Editorial",
+    readingTimeMinutes: 6,
+    imageUrl: "/og-image.jpg",
+    viewCount: 0,
+    authorBio:
+      "Aviation insights and luxury travel expertise from India's premium private jet and helicopter booking marketplace.",
   },
-];
-
-const CATEGORIES = [
-  "All",
-  "Private Jet Guides",
-  "Helicopter Tourism",
-  "Wedding Aviation",
-  "Rajasthan Luxury Travel",
-  "Aviation Insights",
 ];
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -116,6 +145,12 @@ function BlogCard({ post, index }: { post: BlogPost; index: number }) {
             <Calendar className="w-3 h-3" />
             <span>{post.publishDate}</span>
           </div>
+          {post.readingTimeMinutes > 0 && (
+            <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+              <Clock className="w-3 h-3" />
+              <span>{post.readingTimeMinutes} min read</span>
+            </div>
+          )}
         </div>
         <h3
           className="text-xl font-bold text-foreground mb-3 leading-snug group-hover:text-[#D4AF37] transition-smooth"
@@ -123,9 +158,22 @@ function BlogCard({ post, index }: { post: BlogPost; index: number }) {
         >
           {post.title}
         </h3>
-        <p className="text-muted-foreground leading-relaxed text-sm flex-1 mb-6">
+        <p className="text-muted-foreground leading-relaxed text-sm flex-1 mb-4">
           {post.excerpt}
         </p>
+        {post.tags && post.tags.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-4">
+            {post.tags.map((tag) => (
+              <span
+                key={tag}
+                className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-medium uppercase tracking-wider border border-[#D4AF37]/30 text-[#D4AF37] bg-[#D4AF37]/10"
+              >
+                <Tag className="w-2.5 h-2.5" />
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
         <Link
           to="/blog/$id"
           params={{ id: post.id.toString() }}
@@ -157,10 +205,33 @@ function SkeletonCard() {
 export default function BlogListingPage() {
   const [activeCategory, setActiveCategory] = useState("All");
   const { data: posts, isLoading } = useGetBlogPosts();
+  const { data: categories } = useBlogCategories();
 
   const displayPosts = (
     posts && posts.length > 0 ? posts : PLACEHOLDER_POSTS
   ).filter((p) => activeCategory === "All" || p.category === activeCategory);
+
+  const allCategories =
+    categories && categories.length > 0
+      ? ["All", ...categories]
+      : [
+          "All",
+          "Private Jet Guides",
+          "Helicopter Tourism",
+          "Wedding Aviation",
+          "Rajasthan Luxury Travel",
+          "Aviation Insights",
+        ];
+
+  const collectionSchema = createCollectionPageSchema(
+    "Aviation Blog & Insights | Sky Charter India",
+    "Expert guides on private jet charter, helicopter tourism, wedding aviation and Rajasthan luxury travel from India's premium charter marketplace.",
+    "https://skycharterindia.com/blog",
+    displayPosts.map((p) => ({
+      name: p.title,
+      url: `https://skycharterindia.com/blog/${p.id.toString()}`,
+    })),
+  );
 
   return (
     <div className="min-h-screen bg-[#070707]">
@@ -168,11 +239,18 @@ export default function BlogListingPage() {
         title="Aviation Blog & Insights | Private Jets & Helicopters | Sky Charter India"
         description="Guides on private jet charter, helicopter tourism, wedding aviation and Rajasthan luxury travel. Expert aviation insights from Sky Charter India."
         keywords="aviation blog India, private jet guide, helicopter tourism India"
+        canonicalUrl="https://skycharterindia.com/blog"
+        schema={collectionSchema}
+      />
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "Blog & Media" }]}
       />
       {/* Hero */}
       <section className="relative py-32 overflow-hidden">
         <div
           className="absolute inset-0 opacity-20"
+          role="img"
+          aria-label="Sky Charter India Blog — aviation guides covering private jet charter, helicopter tourism, wedding aviation, and Rajasthan luxury travel"
           style={{
             background:
               "radial-gradient(ellipse 80% 50% at 50% 0%, #D4AF37 0%, transparent 70%)",
@@ -210,7 +288,7 @@ export default function BlogListingPage() {
             className="flex gap-3 overflow-x-auto pb-1 scrollbar-none"
             data-ocid="blog.category_filter"
           >
-            {CATEGORIES.map((cat) => (
+            {allCategories.map((cat) => (
               <button
                 key={cat}
                 type="button"
@@ -258,6 +336,34 @@ export default function BlogListingPage() {
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Related Services / Quick Links */}
+      <section className="py-16" data-ocid="blog.related_services">
+        <div className="container mx-auto px-6">
+          <h2
+            className="text-2xl font-bold mb-8 text-center"
+            style={{ fontFamily: '"Playfair Display", serif' }}
+          >
+            Quick <span className="gold-gradient-text">Links</span>
+          </h2>
+          <div className="flex flex-wrap justify-center gap-4 max-w-3xl mx-auto">
+            {[
+              { label: "Back to Home", href: "/" },
+              { label: "Our Services", href: "/private-jets" },
+              { label: "About Us", href: "/about" },
+            ].map((link) => (
+              <Link
+                key={link.href}
+                to={link.href}
+                className="px-6 py-2.5 rounded-full border border-[#D4AF37]/30 text-[#D4AF37] text-sm uppercase tracking-widest hover:bg-[#D4AF37]/10 transition-smooth"
+                data-ocid={`blog.quick_link.${link.label.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

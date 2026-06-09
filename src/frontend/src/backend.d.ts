@@ -36,8 +36,13 @@ export interface UpdateBlogPostArgs {
     isPublished?: boolean;
     seoMeta?: SeoMeta;
     publishDate?: string;
+    slug?: string;
+    tags?: Array<string>;
+    authorName?: string;
+    imageUrl?: string;
     excerpt?: string;
     category?: string;
+    authorBio?: string;
 }
 export interface EmptyLegDeal {
     id: EmptyLegDealId;
@@ -62,8 +67,13 @@ export interface CreateBlogPostArgs {
     isPublished: boolean;
     seoMeta: SeoMeta;
     publishDate: string;
+    slug: string;
+    tags: Array<string>;
+    authorName: string;
+    imageUrl: string;
     excerpt: string;
     category: string;
+    authorBio: string;
 }
 export type QuoteId = bigint;
 export interface CreateInquiryArgs {
@@ -121,12 +131,20 @@ export interface BlogPost {
     content: string;
     isPublished: boolean;
     seoMeta: SeoMeta;
+    wordCount: bigint;
     authorId: UserId;
     publishDate: string;
     createdAt: Timestamp;
+    slug: string;
+    tags: Array<string>;
+    authorName: string;
+    readingTimeMinutes: bigint;
     updatedAt: Timestamp;
+    imageUrl: string;
+    viewCount: bigint;
     excerpt: string;
     category: string;
+    authorBio: string;
 }
 export type UserId = Principal;
 export type InquiryId = bigint;
@@ -189,12 +207,25 @@ export enum Role {
     operator = "operator"
 }
 export interface backendInterface {
+    /**
+     * / bootstrapAdmin — one-shot admin claim.
+     * / The very first caller becomes admin permanently.
+     * / Subsequent calls are no-ops (bootstrap flag is already set).
+     * / Security: once bootstrapped, no one — not even another admin — can
+     * / replace the admin via this path; use setUserRole for role management.
+     */
     bootstrapAdmin(): Promise<void>;
     createBlogPost(args: CreateBlogPostArgs): Promise<BlogPostId>;
     createEmptyLegDeal(args: CreateEmptyLegDealArgs): Promise<EmptyLegDealId>;
     createQuote(args: CreateQuoteArgs): Promise<QuoteId>;
     deleteBlogPost(id: BlogPostId): Promise<boolean>;
     deleteEmptyLegDeal(id: EmptyLegDealId): Promise<boolean>;
+    /**
+     * / getAdminAuditLog — returns recent admin-claim attempts.
+     * / Visible only to the current admin.
+     */
+    getAdminAuditLog(): Promise<Array<[string, Timestamp]>>;
+    getBlogCategories(): Promise<Array<string>>;
     getBlogPost(id: BlogPostId): Promise<BlogPost | null>;
     getBlogPosts(): Promise<Array<BlogPost>>;
     getContactForms(): Promise<Array<ContactForm>>;
@@ -207,8 +238,22 @@ export interface backendInterface {
     getNewsletterSubscribers(): Promise<Array<NewsletterSubscriber>>;
     getOperators(): Promise<Array<Operator>>;
     getQuotesForInquiry(inquiryId: InquiryId): Promise<Array<Quote>>;
+    getRelatedPosts(id: BlogPostId, limit: bigint): Promise<Array<BlogPost>>;
+    incrementViewCount(id: BlogPostId): Promise<void>;
+    /**
+     * / isAdminBootstrapped — lightweight query used by the frontend
+     * / to decide whether to show the "Claim Admin Access" button.
+     */
     isAdminBootstrapped(): Promise<boolean>;
     registerOperator(args: RegisterOperatorArgs): Promise<OperatorId>;
+    /**
+     * / resetAndClaimAdmin — allows the current admin to reclaim admin access,
+     * / for example after an accidental lock-out.
+     * / Security hardening:
+     * /   • If no admin exists yet (bootstrapped = false), behaves like bootstrapAdmin.
+     * /   • If an admin already exists, ONLY the existing admin may call this.
+     * /   • Any other caller receives a trap — the attempt is still audit-logged.
+     */
     resetAndClaimAdmin(): Promise<void>;
     setUserRole(target: UserId, role: Role): Promise<void>;
     submitContactForm(args: ContactFormArgs): Promise<ContactFormId>;

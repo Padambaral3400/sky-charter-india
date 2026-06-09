@@ -1,9 +1,12 @@
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { SeoHead } from "@/components/SeoHead";
 import { Badge } from "@/components/ui/badge";
 import { ChevronRight, Clock, Shield, Star } from "lucide-react";
 import { motion } from "motion/react";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { SERVICE_MESSAGES, getWhatsAppUrl } from "../utils/whatsapp";
 
-const WHATSAPP = "https://wa.me/918000978809";
+const WHATSAPP = getWhatsAppUrl(SERVICE_MESSAGES.vipConcierge);
 
 const services = [
   {
@@ -82,11 +85,17 @@ export default function VipConciergePage() {
         title="VIP Aviation Concierge India | Luxury Travel Planning | Sky Charter India"
         description="Personalised VIP aviation concierge. Luxury hotels, chauffeur, airport assistance, security arrangements and bespoke travel planning."
         keywords="VIP aviation concierge India, luxury travel concierge, private aviation planning"
+        canonicalUrl="https://skycharterindia.com/vip-concierge"
+      />
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "VIP Concierge" }]}
       />
       {/* Hero */}
       <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="VIP concierge team arranging luxury aviation travel experience"
           style={{
             backgroundImage:
               "url('/assets/generated/vip-concierge-hero.dim_1600x900.jpg')",
@@ -327,6 +336,59 @@ export default function VipConciergePage() {
           </div>
         </div>
       </section>
+
+      {/* Related Services */}
+      <section
+        className="py-16 px-6"
+        style={{ background: "rgba(255,255,255,0.015)" }}
+      >
+        <div className="max-w-5xl mx-auto">
+          <h2 className="font-display text-2xl font-bold text-white mb-8 text-center">
+            Related <span className="gold-gradient-text">Services</span>
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              {
+                label: "Private Jets",
+                href: "/private-jets",
+                icon: "\u2708\uFE0F",
+                desc: "Charter coordination",
+              },
+              {
+                label: "Luxury Tourism",
+                href: "/luxury-tourism",
+                icon: "\u{1F3D6}\uFE0F",
+                desc: "Rajasthan aerial journeys",
+              },
+              {
+                label: "Wedding Helicopter",
+                href: "/wedding-helicopter",
+                icon: "\u{1F48D}",
+                desc: "Royal wedding aviation",
+              },
+            ].map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                className="glass-card p-6 hover:border-[#D4AF37]/30 transition-smooth flex items-center gap-4 group"
+                data-ocid={`vip-concierge.related-service.${link.label.toLowerCase().replace(/\s+/g, "-")}`}
+              >
+                <span className="text-2xl">{link.icon}</span>
+                <div>
+                  <p className="font-display text-sm font-bold text-white group-hover:text-[#D4AF37] transition-colors">
+                    {link.label}
+                  </p>
+                  <p className="font-body text-xs text-white/50 mt-0.5">
+                    {link.desc}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <TestimonialsSection />
 
       {/* Final CTA */}
       <section className="py-20 px-6" style={{ background: "#0a0a0a" }}>

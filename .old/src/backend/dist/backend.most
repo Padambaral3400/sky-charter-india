@@ -3,17 +3,25 @@ type AvailabilityStatus__585260621 = {#available; #reserved; #sold};
 type BlogPostId__279909451 = Nat;
 type BlogPost__72627970 =
   {
+    authorBio : Text;
     authorId : UserId__158757552;
+    authorName : Text;
     category : Text;
     content : Text;
     createdAt : Timestamp__301639476;
     excerpt : Text;
     id : BlogPostId__279909451;
+    imageUrl : Text;
     isPublished : Bool;
     publishDate : Text;
+    readingTimeMinutes : Nat;
     seoMeta : SeoMeta__848349062;
+    slug : Text;
+    tags : [Text];
     title : Text;
-    updatedAt : Timestamp__301639476
+    updatedAt : Timestamp__301639476;
+    viewCount : Nat;
+    wordCount : Nat
   };
 type ContactFormId__398896588 = Nat;
 type ContactForm__162214328 =
@@ -102,6 +110,12 @@ type SeoMeta__848349062 =
 type Timestamp__301639476 = Int;
 type UserId__158757552 = Principal;
 actor {
+  stable adminAuditLog :
+    {
+      var blockIndex : Nat__1040412405;
+      var blocks : [var [var ?(Text, Timestamp__301639476)]];
+      var elementIndex : Nat__1040412405
+    };
   stable adminBootstrapState : {var bootstrapped : Bool};
   stable blogState : {var nextBlogPostId : Nat};
   stable contactState : {var nextContactId : Nat};

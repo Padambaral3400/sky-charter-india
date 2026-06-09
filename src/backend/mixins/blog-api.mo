@@ -38,4 +38,16 @@ mixin (
     };
     BlogLib.delete(posts, id);
   };
+
+  public shared func incrementViewCount(id : Common.BlogPostId) : async () {
+    BlogLib.incrementViewCount(posts, id);
+  };
+
+  public query func getRelatedPosts(id : Common.BlogPostId, limit : Nat) : async [BlogTypes.BlogPost] {
+    BlogLib.getRelated(posts, id, limit);
+  };
+
+  public query func getBlogCategories() : async [Text] {
+    BlogLib.getCategories(posts);
+  };
 };

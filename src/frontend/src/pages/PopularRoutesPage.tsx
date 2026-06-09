@@ -1,11 +1,14 @@
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { SeoHead } from "@/components/SeoHead";
+import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { Badge } from "@/components/ui/badge";
 import { createBreadcrumbSchema } from "@/utils/seoSchemas";
 import { ChevronRight, Clock, Plane } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
+import { getWhatsAppUrl } from "../utils/whatsapp";
 
-const WHATSAPP = "https://wa.me/918000978809";
+const WHATSAPP = getWhatsAppUrl("I need route availability information");
 
 interface Route {
   id: number;
@@ -372,10 +375,17 @@ export default function PopularRoutesPage() {
           },
         ])}
       />
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "Popular Routes" }]}
+        skipSchema={true}
+      />
       {/* Hero */}
       <section className="relative min-h-[65vh] flex items-center justify-center overflow-hidden">
+        {/* CSS background image — candidate for <picture> conversion for improved lazy loading */}
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Popular private jet and helicopter routes across India map"
           style={{
             backgroundImage:
               "url('/assets/generated/popular-routes-hero.dim_1600x900.jpg')",
@@ -537,6 +547,47 @@ export default function PopularRoutesPage() {
           </div>
         </div>
       </section>
+
+      {/* Related Services */}
+      <section className="py-20 px-6" style={{ background: "#0a0a0a" }}>
+        <div className="max-w-5xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-10"
+          >
+            <p className="font-ui text-[#D4AF37] text-xs uppercase tracking-widest mb-3">
+              Explore More
+            </p>
+            <h2 className="font-display text-2xl font-bold text-white">
+              Related Services
+            </h2>
+          </motion.div>
+          <div className="flex flex-wrap justify-center gap-4">
+            {[
+              { label: "Private Jets", href: "/private-jets" },
+              { label: "Helicopters", href: "/helicopters" },
+              { label: "Empty Leg Deals", href: "/empty-leg-deals" },
+            ].map((r, i) => (
+              <motion.a
+                key={r.href}
+                href={r.href}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.08 }}
+                data-ocid={`popular-routes.related.item.${i + 1}`}
+                className="inline-block glass-card px-6 py-3 font-ui text-sm text-[#D4AF37] hover:border-[#D4AF37]/40 hover:bg-[#D4AF37]/5 transition-smooth rounded-xl"
+              >
+                {r.label}
+              </motion.a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <TestimonialsSection />
 
       {/* CTA */}
       <section className="py-20 px-6" style={{ background: "#070707" }}>

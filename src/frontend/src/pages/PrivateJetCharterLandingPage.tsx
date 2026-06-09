@@ -19,8 +19,10 @@ import {
 import { motion } from "motion/react";
 import { useState } from "react";
 import { InquiryForm } from "../components/InquiryForm";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { getCityWhatsAppUrl } from "../utils/whatsapp";
 
-const WHATSAPP_URL = `https://wa.me/918000978809?text=${encodeURIComponent("Hello, I'd like to enquire about a private jet charter through Sky Charter India.")}`;
+const WHATSAPP_URL = getCityWhatsAppUrl("privateJetCharter");
 
 const JET_CATEGORIES = [
   {
@@ -109,9 +111,9 @@ const ROUTES = [
 ];
 
 const RELATED = [
-  { label: "Fleet Categories", href: "/fleet-categories" },
-  { label: "Popular Routes", href: "/popular-routes" },
+  { label: "Private Jets", href: "/private-jets" },
   { label: "Empty Leg Deals", href: "/empty-leg-deals" },
+  { label: "Popular Routes", href: "/popular-routes" },
 ];
 
 const faqSchemaData = FAQS.map((f) => ({ question: f.q, answer: f.a }));
@@ -182,6 +184,8 @@ export default function PrivateJetCharterLandingPage() {
       >
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Sky Charter India Private Jet Charter — light, midsize, and heavy jets for domestic and international charter flights across India"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=1920')",
@@ -510,7 +514,9 @@ export default function PrivateJetCharterLandingPage() {
         </div>
       </section>
 
-      {/* Related Experiences */}
+      <TestimonialsSection />
+
+      {/* Related Services */}
       <section className="py-20 px-6" data-ocid="jet_charter.related_section">
         <div className="max-w-5xl mx-auto">
           <motion.div

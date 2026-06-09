@@ -20,7 +20,9 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { InquiryForm } from "../components/InquiryForm";
 
-const WHATSAPP_URL = `https://wa.me/918000978809?text=${encodeURIComponent("URGENT: I need air ambulance coordination through Sky Charter India.")}`;
+import { getCityWhatsAppUrl } from "../utils/whatsapp";
+
+const WHATSAPP_URL = getCityWhatsAppUrl("airAmbulance");
 const CALL_URL = "tel:+918000978809";
 
 const SERVICES = [
@@ -88,7 +90,7 @@ const TRUST = [
 
 const RELATED = [
   { label: "Medical Air Transfer", href: "/medical-air-transfer" },
-  { label: "Private Jets", href: "/private-jets" },
+  { label: "Air Ambulance Service", href: "/air-ambulance" },
   { label: "Contact Us", href: "/contact" },
 ];
 
@@ -160,6 +162,8 @@ export default function AirAmbulanceLandingPage() {
       >
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Sky Charter India Air Ambulance — ICU-equipped emergency medical aircraft ready for rapid patient transfer across India"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1538108149393-fbbd81895907?w=1920')",

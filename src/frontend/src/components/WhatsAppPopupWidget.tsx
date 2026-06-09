@@ -1,12 +1,19 @@
+import {
+  DEFAULT_WHATSAPP_MESSAGE,
+  WHATSAPP_NUMBER,
+  getWhatsAppUrl,
+} from "@/utils/whatsapp";
 import { MessageCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
-const WHATSAPP_NUMBER = "918000978809";
-const PRE_FILLED_MESSAGE = "Hello, I'm interested in booking a charter flight.";
 const DISMISS_KEY = "skycharter_whatsapp_dismissed";
 const POPUP_DELAY_MS = 30000;
 
-export function WhatsAppPopupWidget() {
+interface WhatsAppPopupWidgetProps {
+  message?: string;
+}
+
+export function WhatsAppPopupWidget({ message }: WhatsAppPopupWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
 
@@ -30,7 +37,7 @@ export function WhatsAppPopupWidget() {
   const handleOpenChat = () => {
     setHasInteracted(true);
     sessionStorage.setItem(DISMISS_KEY, "true");
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(PRE_FILLED_MESSAGE)}`;
+    const url = getWhatsAppUrl(message ?? DEFAULT_WHATSAPP_MESSAGE);
     window.open(url, "_blank", "noopener,noreferrer");
   };
 

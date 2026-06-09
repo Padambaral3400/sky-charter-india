@@ -18,8 +18,10 @@ import {
 import { motion } from "motion/react";
 import { useState } from "react";
 import { InquiryForm } from "../components/InquiryForm";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { getCityWhatsAppUrl } from "../utils/whatsapp";
 
-const WHATSAPP_URL = `https://wa.me/918000978809?text=${encodeURIComponent("Hello, I'd like to book a Rajasthan helicopter tour through Sky Charter India.")}`;
+const WHATSAPP_URL = getCityWhatsAppUrl("rajasthan");
 
 const SERVICES = [
   {
@@ -106,8 +108,8 @@ const TRUST = [
 const RELATED = [
   { label: "Jodhpur Helicopter Booking", href: "/jodhpur-helicopter-booking" },
   { label: "Jaisalmer Helicopter Tour", href: "/jaisalmer-helicopter-tour" },
+  { label: "Jaipur Helicopter Ride", href: "/jaipur-helicopter-ride" },
   { label: "Udaipur Luxury Charter", href: "/udaipur-luxury-charter" },
-  { label: "Luxury Tourism", href: "/luxury-tourism" },
 ];
 
 const faqSchemaData = FAQS.map((f) => ({ question: f.q, answer: f.a }));
@@ -178,6 +180,8 @@ export default function RajasthanHelicopterPage() {
       >
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Sky Charter India Rajasthan Helicopter Tourism — aerial tours over Jodhpur, Jaisalmer, Udaipur forts and desert palaces"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1476362555312-ab9e108a0b7e?w=1920')",
@@ -479,7 +483,9 @@ export default function RajasthanHelicopterPage() {
         </div>
       </section>
 
-      {/* Related Experiences */}
+      <TestimonialsSection />
+
+      {/* Related Services */}
       <section
         className="py-20 px-6"
         data-ocid="rajasthan_heli.related_section"
@@ -495,7 +501,7 @@ export default function RajasthanHelicopterPage() {
               Explore More
             </p>
             <h2 className="font-display text-2xl font-bold text-white">
-              Related Experiences
+              Related Services
             </h2>
           </motion.div>
           <div className="flex flex-wrap gap-4 justify-center">

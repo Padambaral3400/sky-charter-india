@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { Suspense, lazy, useEffect } from "react";
 import { Layout } from "./components/Layout";
+import BlogCategoryPage from "./pages/BlogCategoryPage";
 
 // Lazy-loaded pages
 const HomePage = lazy(() => import("./pages/HomePage"));
@@ -63,6 +64,7 @@ const OperatorDashboardPage = lazy(
   () => import("./pages/OperatorDashboardPage"),
 );
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 const PageFallback = () => (
   <div className="flex items-center justify-center min-h-[60vh]">
@@ -184,6 +186,11 @@ const blogDetailRoute = createRoute({
   path: "/blog/$id",
   component: () => <BlogDetailPage />,
 });
+const blogCategoryRoute = createRoute({
+  getParentRoute: () => publicLayoutRoute,
+  path: "/blog/category/$slug",
+  component: () => <BlogCategoryPage />,
+});
 const aboutRoute = createRoute({
   getParentRoute: () => publicLayoutRoute,
   path: "/about",
@@ -278,6 +285,13 @@ const adminDashboardRoute = createRoute({
   component: () => <AdminDashboardPage />,
 });
 
+// Catch-all 404 route (outside layouts)
+const notFoundRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "$",
+  component: () => <NotFoundPage />,
+});
+
 const routeTree = rootRoute.addChildren([
   publicLayoutRoute.addChildren([
     homeRoute,
@@ -293,6 +307,7 @@ const routeTree = rootRoute.addChildren([
     operatorPartnersRoute,
     blogListingRoute,
     blogDetailRoute,
+    blogCategoryRoute,
     aboutRoute,
     contactRoute,
     jodhpurHelicopterRoute,
@@ -314,6 +329,7 @@ const routeTree = rootRoute.addChildren([
     operatorLoginRoute,
     adminDashboardRoute,
   ]),
+  notFoundRoute,
 ]);
 
 const router = createRouter({ routeTree });

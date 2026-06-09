@@ -1,4 +1,8 @@
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
+import { SeoHead } from "@/components/SeoHead";
 import { Badge } from "@/components/ui/badge";
+import { createBreadcrumbSchema } from "@/utils/seoSchemas";
+import { Link } from "@tanstack/react-router";
 import {
   Award,
   Globe,
@@ -10,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { motion } from "motion/react";
+import { TestimonialsSection } from "../components/TestimonialsSection";
 
 const POSITIONING = [
   {
@@ -76,12 +81,29 @@ const TEAM = [
 ];
 
 export default function AboutPage() {
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: "https://skycharterindia.com/" },
+    { name: "About", url: "https://skycharterindia.com/about" },
+  ]);
+
   return (
     <div className="min-h-screen bg-[#070707]">
+      <SeoHead
+        title="About Sky Charter India | Premium Aviation Marketplace"
+        description="India's premium aviation marketplace connecting discerning travelers with trusted aviation operators. Private jets, helicopters, wedding aviation & luxury tourism."
+        canonicalUrl="https://skycharterindia.com/about"
+        schema={[breadcrumbSchema]}
+      />
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "About" }]}
+        skipSchema={true}
+      />
       {/* Hero */}
       <section className="relative py-32 overflow-hidden">
         <div
           className="absolute inset-0 opacity-20"
+          role="img"
+          aria-label="Sky Charter India About — trusted aviation marketplace and concierge platform connecting travelers with premium jet and helicopter operators across India"
           style={{
             background:
               "radial-gradient(ellipse 80% 50% at 50% 0%, #D4AF37 0%, transparent 70%)",
@@ -356,6 +378,41 @@ export default function AboutPage() {
                 Contact Us
               </a>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <TestimonialsSection backgroundColor="#070707" />
+
+      {/* Related Services */}
+      <section
+        className="py-16 bg-[#111111]"
+        data-ocid="about.related_services"
+      >
+        <div className="container mx-auto px-6">
+          <h2
+            className="text-2xl font-bold mb-8 text-center"
+            style={{ fontFamily: '"Playfair Display", serif' }}
+          >
+            Explore <span className="gold-gradient-text">Our Services</span>
+          </h2>
+          <div className="flex flex-wrap justify-center gap-4 max-w-3xl mx-auto">
+            {[
+              { label: "Our Services", href: "/services" },
+              { label: "Contact Us", href: "/contact" },
+              { label: "Blog & Insights", href: "/blog" },
+              { label: "Back to Home", href: "/" },
+            ].map((link) => (
+              <Link
+                key={link.href}
+                to={link.href}
+                className="px-6 py-2.5 rounded-full border border-[#D4AF37]/30 text-[#D4AF37] text-sm uppercase tracking-widest hover:bg-[#D4AF37]/10 transition-smooth"
+                data-ocid={`about.related_link.${link.label.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`}
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
         </div>
       </section>

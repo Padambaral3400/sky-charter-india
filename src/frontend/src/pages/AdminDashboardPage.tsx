@@ -5,6 +5,7 @@ import { AdminEmptyLegManager } from "@/components/AdminEmptyLegManager";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useGetAllInquiries,
+  useGetBlogPosts,
   useGetMyRole,
   useGetOperators,
   useResetAndClaimAdmin,
@@ -15,8 +16,10 @@ import { useInternetIdentity } from "@caffeineai/core-infrastructure";
 import {
   BarChart3,
   Briefcase,
+  Eye,
   FileText,
   LogIn,
+  PenLine,
   Plane,
   Settings,
   Shield,
@@ -24,6 +27,66 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useState } from "react";
+
+function BlogTab() {
+  const { data: posts = [], isLoading } = useGetBlogPosts();
+
+  const totalPosts = posts.length;
+  const published = posts.filter((p) => p.isPublished).length;
+  const drafts = posts.filter((p) => !p.isPublished).length;
+  const totalViews = posts.reduce((sum, p) => sum + (p.viewCount ?? 0), 0);
+
+  const blogStats = [
+    {
+      label: "Total Posts",
+      value: totalPosts,
+      icon: <FileText className="w-4 h-4" />,
+    },
+    {
+      label: "Published",
+      value: published,
+      icon: <Eye className="w-4 h-4" />,
+    },
+    {
+      label: "Drafts",
+      value: drafts,
+      icon: <PenLine className="w-4 h-4" />,
+    },
+    {
+      label: "Total Views",
+      value: totalViews.toLocaleString(),
+      icon: <BarChart3 className="w-4 h-4" />,
+    },
+  ];
+
+  return (
+    <div data-ocid="admin.blog_section" className="space-y-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {blogStats.map((stat) => (
+          <div
+            key={stat.label}
+            className="glass-card p-6 flex flex-col items-center text-center"
+          >
+            <div className="w-10 h-10 rounded-full bg-luxury-gold/10 border border-luxury-gold/20 flex items-center justify-center mb-3 text-luxury-gold">
+              {stat.icon}
+            </div>
+            <p className="font-display text-3xl font-bold text-luxury-gold mb-1">
+              {isLoading ? (
+                <span className="inline-block w-8 h-8 bg-white/10 rounded animate-pulse" />
+              ) : (
+                stat.value
+              )}
+            </p>
+            <p className="text-white/50 text-[10px] font-ui font-semibold uppercase tracking-widest">
+              {stat.label}
+            </p>
+          </div>
+        ))}
+      </div>
+      <AdminBlogCMS />
+    </div>
+  );
+}
 
 const STATUS_COLORS: Record<string, string> = {
   pending: "bg-yellow-500/15 text-yellow-400 border-yellow-500/30",
@@ -634,7 +697,7 @@ export default function AdminDashboardPage() {
         )}
 
         {/* Blog CMS */}
-        {activeTab === "blog" && <AdminBlogCMS />}
+        {activeTab === "blog" && <BlogTab />}
 
         {/* Empty Leg Management */}
         {activeTab === "emptyLegs" && <AdminEmptyLegManager />}

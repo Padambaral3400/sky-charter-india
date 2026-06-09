@@ -19,8 +19,13 @@ export const CreateBlogPostArgs = IDL.Record({
   'isPublished' : IDL.Bool,
   'seoMeta' : SeoMeta,
   'publishDate' : IDL.Text,
+  'slug' : IDL.Text,
+  'tags' : IDL.Vec(IDL.Text),
+  'authorName' : IDL.Text,
+  'imageUrl' : IDL.Text,
   'excerpt' : IDL.Text,
   'category' : IDL.Text,
+  'authorBio' : IDL.Text,
 });
 export const BlogPostId = IDL.Nat;
 export const AvailabilityStatus = IDL.Variant({
@@ -45,20 +50,28 @@ export const CreateQuoteArgs = IDL.Record({
   'aircraftType' : IDL.Text,
 });
 export const QuoteId = IDL.Nat;
-export const UserId = IDL.Principal;
 export const Timestamp = IDL.Int;
+export const UserId = IDL.Principal;
 export const BlogPost = IDL.Record({
   'id' : BlogPostId,
   'title' : IDL.Text,
   'content' : IDL.Text,
   'isPublished' : IDL.Bool,
   'seoMeta' : SeoMeta,
+  'wordCount' : IDL.Nat,
   'authorId' : UserId,
   'publishDate' : IDL.Text,
   'createdAt' : Timestamp,
+  'slug' : IDL.Text,
+  'tags' : IDL.Vec(IDL.Text),
+  'authorName' : IDL.Text,
+  'readingTimeMinutes' : IDL.Nat,
   'updatedAt' : Timestamp,
+  'imageUrl' : IDL.Text,
+  'viewCount' : IDL.Nat,
   'excerpt' : IDL.Text,
   'category' : IDL.Text,
+  'authorBio' : IDL.Text,
 });
 export const ContactFormId = IDL.Nat;
 export const ContactForm = IDL.Record({
@@ -172,8 +185,13 @@ export const UpdateBlogPostArgs = IDL.Record({
   'isPublished' : IDL.Opt(IDL.Bool),
   'seoMeta' : IDL.Opt(SeoMeta),
   'publishDate' : IDL.Opt(IDL.Text),
+  'slug' : IDL.Opt(IDL.Text),
+  'tags' : IDL.Opt(IDL.Vec(IDL.Text)),
+  'authorName' : IDL.Opt(IDL.Text),
+  'imageUrl' : IDL.Opt(IDL.Text),
   'excerpt' : IDL.Opt(IDL.Text),
   'category' : IDL.Opt(IDL.Text),
+  'authorBio' : IDL.Opt(IDL.Text),
 });
 export const UpdateEmptyLegDealArgs = IDL.Record({
   'aircraftCategory' : IDL.Opt(IDL.Text),
@@ -201,6 +219,12 @@ export const idlService = IDL.Service({
   'createQuote' : IDL.Func([CreateQuoteArgs], [QuoteId], []),
   'deleteBlogPost' : IDL.Func([BlogPostId], [IDL.Bool], []),
   'deleteEmptyLegDeal' : IDL.Func([EmptyLegDealId], [IDL.Bool], []),
+  'getAdminAuditLog' : IDL.Func(
+      [],
+      [IDL.Vec(IDL.Tuple(IDL.Text, Timestamp))],
+      ['query'],
+    ),
+  'getBlogCategories' : IDL.Func([], [IDL.Vec(IDL.Text)], ['query']),
   'getBlogPost' : IDL.Func([BlogPostId], [IDL.Opt(BlogPost)], ['query']),
   'getBlogPosts' : IDL.Func([], [IDL.Vec(BlogPost)], ['query']),
   'getContactForms' : IDL.Func([], [IDL.Vec(ContactForm)], ['query']),
@@ -217,6 +241,12 @@ export const idlService = IDL.Service({
     ),
   'getOperators' : IDL.Func([], [IDL.Vec(Operator)], ['query']),
   'getQuotesForInquiry' : IDL.Func([InquiryId], [IDL.Vec(Quote)], ['query']),
+  'getRelatedPosts' : IDL.Func(
+      [BlogPostId, IDL.Nat],
+      [IDL.Vec(BlogPost)],
+      ['query'],
+    ),
+  'incrementViewCount' : IDL.Func([BlogPostId], [], []),
   'isAdminBootstrapped' : IDL.Func([], [IDL.Bool], ['query']),
   'registerOperator' : IDL.Func([RegisterOperatorArgs], [OperatorId], []),
   'resetAndClaimAdmin' : IDL.Func([], [], []),
@@ -257,8 +287,13 @@ export const idlFactory = ({ IDL }) => {
     'isPublished' : IDL.Bool,
     'seoMeta' : SeoMeta,
     'publishDate' : IDL.Text,
+    'slug' : IDL.Text,
+    'tags' : IDL.Vec(IDL.Text),
+    'authorName' : IDL.Text,
+    'imageUrl' : IDL.Text,
     'excerpt' : IDL.Text,
     'category' : IDL.Text,
+    'authorBio' : IDL.Text,
   });
   const BlogPostId = IDL.Nat;
   const AvailabilityStatus = IDL.Variant({
@@ -283,20 +318,28 @@ export const idlFactory = ({ IDL }) => {
     'aircraftType' : IDL.Text,
   });
   const QuoteId = IDL.Nat;
-  const UserId = IDL.Principal;
   const Timestamp = IDL.Int;
+  const UserId = IDL.Principal;
   const BlogPost = IDL.Record({
     'id' : BlogPostId,
     'title' : IDL.Text,
     'content' : IDL.Text,
     'isPublished' : IDL.Bool,
     'seoMeta' : SeoMeta,
+    'wordCount' : IDL.Nat,
     'authorId' : UserId,
     'publishDate' : IDL.Text,
     'createdAt' : Timestamp,
+    'slug' : IDL.Text,
+    'tags' : IDL.Vec(IDL.Text),
+    'authorName' : IDL.Text,
+    'readingTimeMinutes' : IDL.Nat,
     'updatedAt' : Timestamp,
+    'imageUrl' : IDL.Text,
+    'viewCount' : IDL.Nat,
     'excerpt' : IDL.Text,
     'category' : IDL.Text,
+    'authorBio' : IDL.Text,
   });
   const ContactFormId = IDL.Nat;
   const ContactForm = IDL.Record({
@@ -410,8 +453,13 @@ export const idlFactory = ({ IDL }) => {
     'isPublished' : IDL.Opt(IDL.Bool),
     'seoMeta' : IDL.Opt(SeoMeta),
     'publishDate' : IDL.Opt(IDL.Text),
+    'slug' : IDL.Opt(IDL.Text),
+    'tags' : IDL.Opt(IDL.Vec(IDL.Text)),
+    'authorName' : IDL.Opt(IDL.Text),
+    'imageUrl' : IDL.Opt(IDL.Text),
     'excerpt' : IDL.Opt(IDL.Text),
     'category' : IDL.Opt(IDL.Text),
+    'authorBio' : IDL.Opt(IDL.Text),
   });
   const UpdateEmptyLegDealArgs = IDL.Record({
     'aircraftCategory' : IDL.Opt(IDL.Text),
@@ -439,6 +487,12 @@ export const idlFactory = ({ IDL }) => {
     'createQuote' : IDL.Func([CreateQuoteArgs], [QuoteId], []),
     'deleteBlogPost' : IDL.Func([BlogPostId], [IDL.Bool], []),
     'deleteEmptyLegDeal' : IDL.Func([EmptyLegDealId], [IDL.Bool], []),
+    'getAdminAuditLog' : IDL.Func(
+        [],
+        [IDL.Vec(IDL.Tuple(IDL.Text, Timestamp))],
+        ['query'],
+      ),
+    'getBlogCategories' : IDL.Func([], [IDL.Vec(IDL.Text)], ['query']),
     'getBlogPost' : IDL.Func([BlogPostId], [IDL.Opt(BlogPost)], ['query']),
     'getBlogPosts' : IDL.Func([], [IDL.Vec(BlogPost)], ['query']),
     'getContactForms' : IDL.Func([], [IDL.Vec(ContactForm)], ['query']),
@@ -455,6 +509,12 @@ export const idlFactory = ({ IDL }) => {
       ),
     'getOperators' : IDL.Func([], [IDL.Vec(Operator)], ['query']),
     'getQuotesForInquiry' : IDL.Func([InquiryId], [IDL.Vec(Quote)], ['query']),
+    'getRelatedPosts' : IDL.Func(
+        [BlogPostId, IDL.Nat],
+        [IDL.Vec(BlogPost)],
+        ['query'],
+      ),
+    'incrementViewCount' : IDL.Func([BlogPostId], [], []),
     'isAdminBootstrapped' : IDL.Func([], [IDL.Bool], ['query']),
     'registerOperator' : IDL.Func([RegisterOperatorArgs], [OperatorId], []),
     'resetAndClaimAdmin' : IDL.Func([], [], []),

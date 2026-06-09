@@ -1,5 +1,8 @@
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { SeoHead } from "@/components/SeoHead";
-const WHATSAPP_URL = "https://wa.me/918000978809";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { SERVICE_MESSAGES, getWhatsAppUrl } from "../utils/whatsapp";
+const WHATSAPP_URL = getWhatsAppUrl(SERVICE_MESSAGES.weddingHelicopter);
 
 const WEDDING_EXPERIENCES = [
   {
@@ -71,11 +74,17 @@ export default function WeddingHelicopterPage() {
         title="Wedding Helicopter India | Royal Baraat Entry | Sky Charter India"
         description="Book wedding helicopters for royal baraat arrivals, bride entry, flower showers and aerial photography across Rajasthan and India."
         keywords="wedding helicopter India, baraat helicopter, helicopter wedding entry"
+        canonicalUrl="https://skycharterindia.com/wedding-helicopter"
+      />
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "Wedding Helicopter" }]}
       />
       {/* Hero Section */}
       <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          role="img"
+          aria-label="Royal wedding helicopter arrival with flower shower ceremony"
           style={{
             backgroundImage:
               "url('/assets/generated/wedding-helicopter-hero.dim_1400x600.jpg')",
@@ -309,6 +318,59 @@ export default function WeddingHelicopterPage() {
           </div>
         </div>
       </section>
+
+      {/* Related Services */}
+      <section
+        className="py-16 px-6"
+        style={{ background: "rgba(255,255,255,0.015)" }}
+      >
+        <div className="max-w-5xl mx-auto">
+          <h2 className="font-display text-2xl font-bold text-white mb-8 text-center">
+            Related <span className="gold-gradient-text">Services</span>
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              {
+                label: "Helicopter Baraat",
+                href: "/helicopter-baraat-booking",
+                icon: "🦁",
+                desc: "Royal groom baraat entry",
+              },
+              {
+                label: "Helicopters",
+                href: "/helicopters",
+                icon: "🚁",
+                desc: "All helicopter services",
+              },
+              {
+                label: "VIP Concierge",
+                href: "/vip-concierge",
+                icon: "👑",
+                desc: "Full wedding coordination",
+              },
+            ].map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                className="glass-card p-6 hover:border-[rgba(212,175,55,0.35)] transition-smooth flex items-center gap-4 group"
+                data-ocid={`wedding.related-service.${link.label.toLowerCase().replace(/\s+/g, "-")}`}
+              >
+                <span className="text-2xl">{link.icon}</span>
+                <div>
+                  <p className="font-display text-sm font-bold text-white group-hover:text-[#D4AF37] transition-smooth">
+                    {link.label}
+                  </p>
+                  <p className="font-body text-xs text-muted-foreground mt-0.5">
+                    {link.desc}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <TestimonialsSection />
 
       {/* Disclaimer */}
       <section className="pb-10 px-6">

@@ -19,8 +19,10 @@ import {
 import { motion } from "motion/react";
 import { useState } from "react";
 import { InquiryForm } from "../components/InquiryForm";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { getCityWhatsAppUrl } from "../utils/whatsapp";
 
-const WHATSAPP_URL = `https://wa.me/918000978809?text=${encodeURIComponent("Hello, I need medical air transfer coordination through Sky Charter India.")}`;
+const WHATSAPP_URL = getCityWhatsAppUrl("medicalAirTransfer");
 const CALL_URL = "tel:+918000978809";
 
 const SERVICES = [
@@ -88,7 +90,7 @@ const TRUST = [
 
 const RELATED = [
   { label: "Air Ambulance India", href: "/air-ambulance-india" },
-  { label: "Private Jets", href: "/private-jets" },
+  { label: "Air Ambulance Service", href: "/air-ambulance" },
   { label: "Contact Us", href: "/contact" },
 ];
 
@@ -160,6 +162,8 @@ export default function MedicalAirTransferPage() {
       >
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Sky Charter India Medical Air Transfer — ICU-equipped aircraft with ventilator and cardiac monitor for emergency patient evacuation India"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?w=1920')",
@@ -446,7 +450,9 @@ export default function MedicalAirTransferPage() {
         </div>
       </section>
 
-      {/* Related */}
+      <TestimonialsSection />
+
+      {/* Related Services */}
       <section
         className="py-20 px-6 bg-[#111111]"
         data-ocid="medevac.related_section"

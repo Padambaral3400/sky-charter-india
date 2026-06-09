@@ -1,4 +1,6 @@
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { SeoHead } from "@/components/SeoHead";
+import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { Badge } from "@/components/ui/badge";
 import { AlertCircle, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
@@ -91,11 +93,18 @@ export default function FleetCategoriesPage() {
         title="Aircraft Fleet Categories | Jets & Helicopters | Sky Charter India"
         description="Browse light jets, midsize jets, heavy jets, ultra-long-range jets and helicopters available through our trusted operator network."
         keywords="aircraft categories India, private jet types India, helicopter charter categories"
+        canonicalUrl="https://skycharterindia.com/fleet-categories"
+      />
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "Fleet Categories" }]}
       />
       {/* Hero */}
       <section className="relative min-h-[65vh] flex items-center justify-center overflow-hidden">
+        {/* CSS background image — candidate for <picture> conversion for improved lazy loading */}
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Aircraft fleet categories including light jets midsize and heavy jets"
           style={{
             backgroundImage:
               "url('/assets/generated/fleet-categories-hero.dim_1600x900.jpg')",
@@ -266,6 +275,47 @@ export default function FleetCategoriesPage() {
           </motion.div>
         </div>
       </section>
+
+      {/* Related Services */}
+      <section className="py-20 px-6" style={{ background: "#0a0a0a" }}>
+        <div className="max-w-5xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-10"
+          >
+            <p className="font-ui text-[#D4AF37] text-xs uppercase tracking-widest mb-3">
+              Explore More
+            </p>
+            <h2 className="font-display text-2xl font-bold text-white">
+              Related Services
+            </h2>
+          </motion.div>
+          <div className="flex flex-wrap justify-center gap-4">
+            {[
+              { label: "Private Jets", href: "/private-jets" },
+              { label: "Empty Leg Deals", href: "/empty-leg-deals" },
+              { label: "Popular Routes", href: "/popular-routes" },
+            ].map((r, i) => (
+              <motion.a
+                key={r.href}
+                href={r.href}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.08 }}
+                data-ocid={`fleet.related.item.${i + 1}`}
+                className="inline-block glass-card px-6 py-3 font-ui text-sm text-[#D4AF37] hover:border-[#D4AF37]/40 hover:bg-[#D4AF37]/5 transition-smooth rounded-xl"
+              >
+                {r.label}
+              </motion.a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <TestimonialsSection />
 
       {/* CTA */}
       <section className="py-20 px-6" style={{ background: "#070707" }}>

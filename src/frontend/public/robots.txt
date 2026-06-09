@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /admin/sky-control
+Disallow: /admin/operator-login
+Disallow: /customer-dashboard
+Crawl-delay: 1
 
 Sitemap: https://skycharterindia.com/sitemap.xml

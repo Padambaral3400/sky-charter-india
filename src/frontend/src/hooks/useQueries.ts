@@ -21,6 +21,7 @@ import type {
   UpdateEmptyLegDealArgs,
   UpdateOperatorProfileArgs,
 } from "@/backend";
+import { type BlogPost as FrontendBlogPost, normalizeBlogPost } from "@/types";
 import { useActor } from "@caffeineai/core-infrastructure";
 import type { Principal } from "@icp-sdk/core/principal";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -29,11 +30,12 @@ import { toast } from "sonner";
 // ── Blog Posts ──────────────────────────────────────────────────────────────
 export function useGetBlogPosts() {
   const { actor, isFetching } = useActor(createActor);
-  return useQuery<BlogPost[]>({
+  return useQuery<FrontendBlogPost[]>({
     queryKey: ["blogPosts"],
     queryFn: async () => {
       if (!actor) return [];
-      return actor.getBlogPosts();
+      const posts = await actor.getBlogPosts();
+      return posts.map(normalizeBlogPost);
     },
     enabled: !!actor && !isFetching,
   });
@@ -41,11 +43,12 @@ export function useGetBlogPosts() {
 
 export function useGetBlogPost(id: BlogPostId) {
   const { actor, isFetching } = useActor(createActor);
-  return useQuery<BlogPost | null>({
+  return useQuery<FrontendBlogPost | null>({
     queryKey: ["blogPost", id.toString()],
     queryFn: async () => {
       if (!actor) return null;
-      return actor.getBlogPost(id);
+      const post = await actor.getBlogPost(id);
+      return post ? normalizeBlogPost(post) : null;
     },
     enabled: !!actor && !isFetching,
   });
@@ -390,6 +393,42 @@ export function useDeleteEmptyLegDeal() {
       qc.invalidateQueries({ queryKey: ["emptyLegDeals"] });
     },
     onError: () => toast.error("Failed to delete deal."),
+  });
+}
+
+// ── Blog Views & Related ───────────────────────────────────────────────────
+export function useIncrementViewCount() {
+  const { actor } = useActor(createActor);
+  return useMutation({
+    mutationFn: async (id: BlogPostId) => {
+      if (!actor) throw new Error("Not connected");
+      return actor.incrementViewCount(id);
+    },
+  });
+}
+
+export function useRelatedPosts(id: BlogPostId, limit: number) {
+  const { actor, isFetching } = useActor(createActor);
+  return useQuery<FrontendBlogPost[]>({
+    queryKey: ["relatedPosts", id.toString(), limit],
+    queryFn: async () => {
+      if (!actor) return [];
+      const posts = await actor.getRelatedPosts(id, BigInt(limit));
+      return posts.map(normalizeBlogPost);
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useBlogCategories() {
+  const { actor, isFetching } = useActor(createActor);
+  return useQuery<string[]>({
+    queryKey: ["blogCategories"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getBlogCategories();
+    },
+    enabled: !!actor && !isFetching,
   });
 }
 

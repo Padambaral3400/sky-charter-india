@@ -11,6 +11,12 @@ mixin (
   inquiryState : { var nextInquiryId : Nat },
   roles : Map.Map<Common.UserId, Common.Role>,
 ) {
+  /// submitInquiry — public entry point for charter inquiry submission.
+  /// `args.passengers` must be a Nat (unsigned integer). The Candid encoding
+  /// maps this to a JS `bigint` on the frontend; the React InquiryForm must call
+  /// `Number(passengers)` before building the args object, or pass it directly
+  /// as `BigInt(passengerCount)` — never as a plain JS number string.
+  /// Sends an admin-notification email to padambaral3400@gmail.com on success.
   public shared ({ caller }) func submitInquiry(args : InquiryTypes.CreateInquiryArgs) : async Common.InquiryId {
     let inquiryId = InquiryLib.submit(inquiries, inquiryState, caller, args);
     let returnDate = switch (args.returnDate) {
@@ -50,6 +56,7 @@ mixin (
     inquiryId;
   };
 
+  /// getInquiries — returns all inquiries. Restricted to admin and operator roles.
   public shared query ({ caller }) func getInquiries() : async [InquiryTypes.Inquiry] {
     if (not RolesLib.isAdmin(roles, caller) and not RolesLib.isOperator(roles, caller)) {
       Runtime.trap("Unauthorized");
@@ -57,10 +64,12 @@ mixin (
     InquiryLib.getAll(inquiries);
   };
 
+  /// getMyInquiries — returns only the caller's own inquiries. No role restriction.
   public shared query ({ caller }) func getMyInquiries() : async [InquiryTypes.Inquiry] {
     InquiryLib.getMine(inquiries, caller);
   };
 
+  /// updateInquiryStatus — allows admin or operator to advance an inquiry through its lifecycle.
   public shared ({ caller }) func updateInquiryStatus(id : Common.InquiryId, status : Common.InquiryStatus) : async Bool {
     if (not RolesLib.isAdmin(roles, caller) and not RolesLib.isOperator(roles, caller)) {
       Runtime.trap("Unauthorized");

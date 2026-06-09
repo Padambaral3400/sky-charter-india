@@ -10,7 +10,7 @@ interface SeoHeadProps {
   schema?: object | object[];
 }
 
-const DEFAULT_OG_IMAGE = "https://skycharterindia.com/og-image.jpg";
+const DEFAULT_OG_IMAGE = "/og-image.svg";
 const SITE_NAME = "Sky Charter India";
 
 export function SeoHead({
@@ -51,6 +51,16 @@ export function SeoHead({
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={absoluteOgImage} />
       <meta name="twitter:site" content="@skychartervip" />
+      {canonicalUrl && <meta name="twitter:url" content={canonicalUrl} />}
+
+      {/* Hreflang — verified: en-in targets India, x-default is the global fallback.
+           Both tags are intentionally identical since this is an India-focused site. */}
+      {canonicalUrl && (
+        <>
+          <link rel="alternate" hrefLang="en-in" href={canonicalUrl} />
+          <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
+        </>
+      )}
 
       {/* JSON-LD Schemas */}
       {schemaArray.map((s) => (

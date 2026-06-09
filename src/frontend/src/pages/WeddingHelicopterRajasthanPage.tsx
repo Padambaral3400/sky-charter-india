@@ -16,7 +16,11 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { InquiryForm } from "../components/InquiryForm";
 
-const WHATSAPP_URL = `https://wa.me/918000978809?text=${encodeURIComponent("Hello, I'd like to book a wedding helicopter in Rajasthan through Sky Charter India.")}`;
+import { getWhatsAppUrl } from "../utils/whatsapp";
+
+const WHATSAPP_URL = getWhatsAppUrl(
+  "Hello, I'd like to book a wedding helicopter in Rajasthan through Sky Charter India.",
+);
 
 const WEDDING_SERVICES = [
   {
@@ -187,6 +191,7 @@ export default function WeddingHelicopterRajasthanPage() {
         title="Wedding Helicopter Rajasthan | Royal Baraat Entry | Sky Charter India"
         description="Book wedding helicopters across Rajasthan for royal baraat arrivals, flower showers and aerial photography. Luxury wedding aviation coordination."
         keywords="wedding helicopter Rajasthan, baraat helicopter Rajasthan, royal wedding helicopter"
+        canonicalUrl="https://skycharterindia.com/wedding-helicopter-rajasthan"
       />
       {/* Hero Section */}
       <section

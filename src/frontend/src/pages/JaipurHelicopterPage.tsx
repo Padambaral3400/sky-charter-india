@@ -15,7 +15,12 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { InquiryForm } from "../components/InquiryForm";
 
-const WHATSAPP_URL = `https://wa.me/918000978809?text=${encodeURIComponent("Hello, I'd like to book a Jaipur helicopter ride through Sky Charter India.")}`;
+import { TestimonialsSection } from "@/components/TestimonialsSection";
+import { getWhatsAppUrl } from "../utils/whatsapp";
+
+const WHATSAPP_URL = getWhatsAppUrl(
+  "Hello, I'm interested in a Jaipur helicopter ride through Sky Charter India.",
+);
 
 const SERVICES = [
   {
@@ -83,7 +88,11 @@ const TRUST_INDICATORS = [
 const RELATED = [
   { label: "Jodhpur Helicopter Booking", href: "/jodhpur-helicopter-booking" },
   { label: "Udaipur Luxury Charter", href: "/udaipur-luxury-charter" },
-  { label: "Luxury Tourism", href: "/luxury-tourism" },
+  {
+    label: "Rajasthan Helicopter Tourism",
+    href: "/rajasthan-helicopter-tourism",
+  },
+  { label: "Wedding Helicopter", href: "/wedding-helicopter-rajasthan" },
 ];
 
 const faqSchema = createFaqSchema(
@@ -137,6 +146,7 @@ export default function JaipurHelicopterPage() {
         title="Jaipur Helicopter Ride | Pink City Aerial Tour | Sky Charter India"
         description="Book helicopter rides over Jaipur's Hawa Mahal, Amber Fort, City Palace and Pink City skyline. Luxury aerial experiences in Rajasthan's capital."
         keywords="Jaipur helicopter ride, Pink City aerial tour, Amber Fort helicopter"
+        canonicalUrl="https://skycharterindia.com/jaipur-helicopter-ride"
         schema={[faqSchema, breadcrumbSchema]}
       />
 
@@ -145,8 +155,11 @@ export default function JaipurHelicopterPage() {
         className="relative min-h-[75vh] flex items-center justify-center overflow-hidden"
         data-ocid="jaipur.hero_section"
       >
+        {/* CSS background image — candidate for <picture> conversion for improved lazy loading */}
         <div
           className="absolute inset-0 bg-cover bg-center"
+          role="img"
+          aria-label="Helicopter ride over pink city Jaipur Hawa Mahal aerial view"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1599661046289-e31897846e41?w=1920')",
@@ -415,11 +428,11 @@ export default function JaipurHelicopterPage() {
             Explore More
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
-            {RELATED.map((r) => (
+            {RELATED.map((r, i) => (
               <Link
                 key={r.href}
                 to={r.href}
-                data-ocid="jaipur.related.link"
+                data-ocid={`jaipur.related.item.${i + 1}`}
                 className="px-5 py-2.5 rounded-full glass-card text-white/70 text-sm font-ui hover:text-[#D4AF37] hover:border-[#D4AF37]/30 transition-smooth"
               >
                 {r.label}
@@ -428,6 +441,8 @@ export default function JaipurHelicopterPage() {
           </div>
         </div>
       </section>
+
+      <TestimonialsSection />
 
       {/* Aviation Disclaimer */}
       <section className="py-10 px-6" data-ocid="jaipur.disclaimer_section">

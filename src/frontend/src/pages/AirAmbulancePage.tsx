@@ -1,5 +1,8 @@
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { SeoHead } from "@/components/SeoHead";
-const WHATSAPP_URL = "https://wa.me/918000978809";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { SERVICE_MESSAGES, getWhatsAppUrl } from "../utils/whatsapp";
+const WHATSAPP_URL = getWhatsAppUrl(SERVICE_MESSAGES.airAmbulance);
 const EMERGENCY_NUMBER = "+91 80009 78809";
 
 const AIR_AMBULANCE_SERVICES = [
@@ -89,11 +92,17 @@ export default function AirAmbulancePage() {
         title="Air Ambulance India | Emergency Medical Aviation | Sky Charter India"
         description="24/7 air ambulance coordination. ICU aircraft, medical evacuation, organ transport and emergency transfers. Rapid response across India."
         keywords="air ambulance India, medical air transfer, emergency aircraft India"
+        canonicalUrl="https://skycharterindia.com/air-ambulance"
+      />
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "Air Ambulance" }]}
       />
       {/* Hero Section */}
       <section className="relative min-h-[60vh] flex items-center justify-center overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          role="img"
+          aria-label="ICU-equipped air ambulance aircraft for emergency medical transport"
           style={{
             backgroundImage:
               "url('/assets/generated/air-ambulance-hero.dim_1400x600.jpg')",
@@ -371,6 +380,59 @@ export default function AirAmbulancePage() {
                 </p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <TestimonialsSection />
+
+      {/* Related Services */}
+      <section
+        className="py-16 px-6"
+        style={{ background: "rgba(255,255,255,0.015)" }}
+      >
+        <div className="max-w-5xl mx-auto">
+          <h2 className="font-display text-2xl font-bold text-white mb-8 text-center">
+            Related <span className="gold-gradient-text">Services</span>
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              {
+                label: "Medical Air Transfer",
+                href: "/medical-air-transfer-india",
+                icon: "🩺",
+                desc: "ICU & critical care flights",
+              },
+              {
+                label: "Private Jets",
+                href: "/private-jets",
+                icon: "✈️",
+                desc: "Charter coordination",
+              },
+              {
+                label: "Contact Us",
+                href: "/contact",
+                icon: "📞",
+                desc: "Speak to our team now",
+              },
+            ].map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                className="glass-card p-6 hover:border-[rgba(212,175,55,0.35)] transition-smooth flex items-center gap-4 group"
+                data-ocid={`air-ambulance.related-service.${link.label.toLowerCase().replace(/\s+/g, "-")}`}
+              >
+                <span className="text-2xl">{link.icon}</span>
+                <div>
+                  <p className="font-display text-sm font-bold text-white group-hover:text-[#D4AF37] transition-smooth">
+                    {link.label}
+                  </p>
+                  <p className="font-body text-xs text-muted-foreground mt-0.5">
+                    {link.desc}
+                  </p>
+                </div>
+              </a>
+            ))}
           </div>
         </div>
       </section>
